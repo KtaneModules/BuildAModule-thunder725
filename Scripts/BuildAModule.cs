@@ -3,7 +3,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -44,11 +43,19 @@ public class BuildAModule : MonoBehaviour {
 
 
 
+    // Party Box
+    [SerializeField] Animator partyBoxAnimator;
+    [SerializeField] Transform[] partyBoxMechanismSpawnPoints;
+    GameObject[] partyBoxSpawnedPrefabs;
+    [SerializeField] KMSelectable[] partyBoxMechanismSelectables;
+    [SerializeField] GameObject partyBoxWholeSelectableBlocker;
+    BamMechanism[] shownMechanisms;
+    EMechanism nextSelection;
 
     // Mechanisms Data
-    public List<BamOutput> availableOutputs;
-    public List<BamInput> availableInputs;
-    public List<BamQuirk> availableQuirks;
+    public List<BamMechanism> availableOutputs;
+    public List<BamMechanism> availableInputs;
+    public List<BamMechanism> availableQuirks;
 
     BamOutput selectedOutput;
     BamInput selectedInput;
@@ -74,17 +81,25 @@ public class BuildAModule : MonoBehaviour {
     void Awake()
     {
         // Hide all Mechanisms
-        foreach (BamOutput o in availableOutputs)
+        foreach (BamMechanism o in availableOutputs)
         {
             o.HideSelf();
         }
-        foreach (BamInput i in availableInputs)
+        foreach (BamMechanism i in availableInputs)
         {
             i.HideSelf();
         }
-        foreach (BamQuirk q in availableQuirks)
+        foreach (BamMechanism q in availableQuirks)
         {
             q.HideSelf();
+        }
+
+        thisModule.OnActivate += delegate() { OnActivate(); };
+
+        for (int i = 0; i < 3; i++)
+        {
+            int u = i;
+            partyBoxMechanismSelectables[u].OnInteract += delegate () { SelectedMechanismInPartyBox(u); return false; };
         }
     }
 
@@ -92,22 +107,8 @@ public class BuildAModule : MonoBehaviour {
     void Start()
     {
         moduleId = moduleIdCounter++;
-
-        GenerateChecksumPuzzle();
-
-        StartCoroutine(Delay(3f));
     }
 
-    IEnumerator Delay(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-
-        selectedOutput = availableOutputs[0];
-        selectedInput = availableInputs[0];
-        selectedQuirk = availableQuirks[0];
-
-        InitializeMechanisms();
-    }
 
     void Update()
     {
@@ -115,6 +116,15 @@ public class BuildAModule : MonoBehaviour {
     }
 #pragma warning restore IDE0051 // Remove unused private members
 
+
+    // On Activate is called when the lights turn on, which is perfect for opening the box!
+    void OnActivate()
+    {
+        partyBoxSpawnedPrefabs = new GameObject[3];
+
+        nextSelection = EMechanism.Output;
+        OpenPartyBox(nextSelection);
+    }
 
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -284,6 +294,96 @@ public class BuildAModule : MonoBehaviour {
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
     //    Mechanism Management
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+    void OpenPartyBox(EMechanism mechanismType)
+    {
+        // Disable the hitbox that blocks all selectables
+        partyBoxWholeSelectableBlocker.SetActive(false);
+
+        // Determine which 3 Mechanisms are gonna be summoned
+        shownMechanisms = null;
+        switch (mechanismType)
+        {
+            case EMechanism.Output: shownMechanisms = availableOutputs.Shuffle().Take(3).ToArray(); break;
+            case EMechanism.Input: shownMechanisms = availableInputs.Shuffle().Take(3).ToArray(); break;
+            case EMechanism.Quirk: shownMechanisms = availableQuirks.Shuffle().Take(3).ToArray(); break;
+            default: ModuleLog(true, "Received unknown Mechanism Type to open Party Box: {0}. Solving module.", mechanismType); ModuleShouldSolve(); break;
+        }
+
+        ModuleLog(true, "Opening the Box to show your available {0}! Your options are {1}!!", mechanismType.ToString(), shownMechanisms.Select(x => x.mechanismName).Join(", "));
+
+        // Show them inside of the box
+        for (int i = 0; i < 3; i ++)
+        {
+            partyBoxSpawnedPrefabs[i] = Instantiate(shownMechanisms[i].partyBoxPrefab, partyBoxMechanismSpawnPoints[i]);
+        }
+
+        // Open the box
+        partyBoxAnimator.Play("Opening");
+    }
+
+    void ClosePartyBox()
+    {
+        // Re-enable the hitbox that blocks all selectables
+        partyBoxWholeSelectableBlocker.SetActive(true);
+
+        // Destroy the prefabs
+        for (int i = 0; i < 3; i++)
+        {
+            Destroy(partyBoxSpawnedPrefabs[i]);
+        }
+
+        // Close the box
+        partyBoxAnimator.Play("Closing");
+
+        switch (nextSelection)
+        {
+            case EMechanism.Output: 
+                nextSelection = EMechanism.Input;
+                StartCoroutine(WaitBeforeReopeningBox());
+                break;
+
+            case EMechanism.Input: 
+                nextSelection = EMechanism.Quirk;
+                StartCoroutine(WaitBeforeReopeningBox());
+                break;
+
+            case EMechanism.Quirk:
+                partyBoxAnimator.gameObject.SetActive(false);
+
+                InitializeMechanisms();
+                GenerateChecksumPuzzle();
+                break;
+        }
+    }
+
+    IEnumerator WaitBeforeReopeningBox()
+    {
+        yield return new WaitForSeconds(2f);
+        OpenPartyBox(nextSelection);
+    }
+
+    void SelectedMechanismInPartyBox(int mechanismIndex)
+    {
+        ModuleLog(true, "You picked {0}.", shownMechanisms[mechanismIndex].mechanismName);
+
+        switch (nextSelection)
+        {
+            case EMechanism.Output:
+                selectedOutput = (BamOutput)shownMechanisms[mechanismIndex];
+                break;
+
+            case EMechanism.Input:
+                selectedInput = (BamInput)shownMechanisms[mechanismIndex];
+                break;
+
+            case EMechanism.Quirk:
+                selectedQuirk = (BamQuirk)shownMechanisms[mechanismIndex];
+                break;
+        }
+
+        ClosePartyBox();
+    }
 
     public void ReceiveDigitFromInput(int digit)
     {

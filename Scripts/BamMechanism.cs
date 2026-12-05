@@ -1,13 +1,15 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEditor.VersionControl;
-using UnityEngine;
+﻿using UnityEngine;
 
 public abstract class BamMechanism : MonoBehaviour {
 
 	protected BuildAModule moduleScriptReference;
 	public string mechanismName;
 	public EMechanism mechanismType;
+
+	/// <summary>
+	/// All Mechanisms have a miniature version shown in the Party Box. This is the Prefab that is spawned in their place
+	/// </summary>
+	public GameObject partyBoxPrefab;
 
 	void Awake()
 	{
