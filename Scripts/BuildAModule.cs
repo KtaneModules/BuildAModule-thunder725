@@ -77,7 +77,8 @@ public class BuildAModule : MonoBehaviour {
     /// <summary> Strikes insta-kill the bomb </summary>
     public bool blackHoleBombPresent;
 
-
+    /// <summary> The table of the Symboled Tape, as it can get Rule Seeded it's managed here </summary>
+    public int[] symboledTapeTable;
 
 
     // Logging Data
@@ -129,6 +130,8 @@ public class BuildAModule : MonoBehaviour {
     void Start()
     {
         moduleId = moduleIdCounter++;
+
+        serialNumber = bombInfo.GetSerialNumber();
     }
 
 
@@ -163,6 +166,10 @@ public class BuildAModule : MonoBehaviour {
         if (Rng.Seed == 1)
         {
             selectedOperators = new EOperator[4] { EOperator.Addition, EOperator.Subtraction, EOperator.Multiplication, EOperator.DigitalRoot };
+
+            // Even in ruleseed 1 it's shuffled because who cares
+            symboledTapeTable = Rng.ShuffleFisherYates(new int[30] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+            ModuleLog(false, "Symboled Tape Table in reading order is {0}", symboledTapeTable.Join());
             return;
         }
 
@@ -178,6 +185,11 @@ public class BuildAModule : MonoBehaviour {
             operatorTable[i] = Rng.ShuffleFisherYates(new List<int>() { 0, 0, 1, 1, 2, 2, 3, 3 }).Take(3).Select(x => selectedOperators[x]).ToArray();
         }
         ModuleLog(false, "Operators Table is {0}", operatorTable.Select(x => x.Join(" ")).Join(" // "));
+
+
+        // Symboled Tape
+        symboledTapeTable = Rng.ShuffleFisherYates(new int[30] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+        ModuleLog(false, "Symboled Tape Table in reading order is {0}", symboledTapeTable.Join());
     }
 
     void GenerateStartingSequence()
@@ -193,9 +205,14 @@ public class BuildAModule : MonoBehaviour {
 
     void GenerateChecksumPuzzle()
     {
+        // Rule Seed!!
         GatherRuleSeed();
 
-        serialNumber = bombInfo.GetSerialNumber();
+        selectedInput.RuleSeedGotSelected();
+        selectedOutput.RuleSeedGotSelected();
+        selectedQuirk.RuleSeedGotSelected();
+
+
 
         EOperator[] operatorsToApply = operatorTable[GetIndexInOperatorsTable()];
         ModuleLog(true, "Operators to apply are {0}", operatorsToApply.Join());

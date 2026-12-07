@@ -34,4 +34,7 @@ public abstract class BamMechanism : MonoBehaviour {
     {
 		moduleScriptReference.ModuleLog(LogInLfa, "="+ mechanismName +"= " + message, args);
 	}
+
+	public virtual void RuleSeedGotSelected()
+	{ }
 }
