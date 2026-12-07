@@ -22,10 +22,17 @@ public class BuildAModule : MonoBehaviour {
 
 
 
+    // Visual Data
+    [SerializeField] Animator moduleAnimator;
+    [SerializeField] MeshRenderer[] submissionCounterLedRenderers;
+    [SerializeField] GameObject submissionCounterLedParent;
+    [SerializeField] Material submissionCounterLedMaterial;
+
 
     // Puzzle Data
     [HideInInspector] public int[] startingDigitSequence;
     [HideInInspector] public int[] finalDigitSequence;
+    int nextExpectedDigitIndex;
     
     EOperator[][] operatorTable = new EOperator[9][]
     {
@@ -43,14 +50,20 @@ public class BuildAModule : MonoBehaviour {
 
 
 
+
     // Party Box
-    [SerializeField] Animator partyBoxAnimator;
     [SerializeField] Transform[] partyBoxMechanismSpawnPoints;
     GameObject[] partyBoxSpawnedPrefabs;
     [SerializeField] KMSelectable[] partyBoxMechanismSelectables;
     [SerializeField] GameObject partyBoxWholeSelectableBlocker;
     BamMechanism[] shownMechanisms;
     EMechanism nextSelection;
+
+    [SerializeField] Transform PartyBoxTransform, ClipboardTransform;
+    [SerializeField] Transform MovablePanelTransform;
+
+
+
 
     // Mechanisms Data
     public List<BamMechanism> availableOutputs;
@@ -80,27 +93,36 @@ public class BuildAModule : MonoBehaviour {
 #pragma warning disable IDE0051 // Remove unused private members
     void Awake()
     {
+        // Show or Hide other elements
+        submissionCounterLedParent.SetActive(false);
+        PartyBoxTransform.gameObject.SetActive(true);
+
         // Hide all Mechanisms
         foreach (BamMechanism o in availableOutputs)
         {
+            o.gameObject.SetActive(true);
             o.HideSelf();
         }
         foreach (BamMechanism i in availableInputs)
         {
+            i.gameObject.SetActive(true);
             i.HideSelf();
         }
         foreach (BamMechanism q in availableQuirks)
         {
+            q.gameObject.SetActive(true);
             q.HideSelf();
         }
 
-        thisModule.OnActivate += delegate() { OnActivate(); };
+        thisModule.OnActivate += OnActivate;
 
         for (int i = 0; i < 3; i++)
         {
             int u = i;
             partyBoxMechanismSelectables[u].OnInteract += delegate () { SelectedMechanismInPartyBox(u); return false; };
         }
+
+        moduleSelectable.UpdateChildrenProperly();
     }
 
     // Use this for initialization
@@ -158,17 +180,20 @@ public class BuildAModule : MonoBehaviour {
         ModuleLog(false, "Operators Table is {0}", operatorTable.Select(x => x.Join(" ")).Join(" // "));
     }
 
-    void GenerateChecksumPuzzle()
+    void GenerateStartingSequence()
     {
-        GatherRuleSeed();
-
         startingDigitSequence = new int[10];
-        for (int i = 0; i < 10;  i++)
+        for (int i = 0; i < 10; i++)
         {
             startingDigitSequence[i] = Random.Range(0, 10);
         }
 
         ModuleLog(true, "Starting Digit Sequence is {0}", startingDigitSequence.Join(""));
+    }
+
+    void GenerateChecksumPuzzle()
+    {
+        GatherRuleSeed();
 
         serialNumber = bombInfo.GetSerialNumber();
 
@@ -182,6 +207,7 @@ public class BuildAModule : MonoBehaviour {
         }
 
         finalDigitSequence = subsequentSequence;
+        nextExpectedDigitIndex = 0;
         ModuleLog(true, "Final Digit Sequence to submit is {0}", finalDigitSequence.Join(""));
     }
 
@@ -319,7 +345,7 @@ public class BuildAModule : MonoBehaviour {
         }
 
         // Open the box
-        partyBoxAnimator.Play("Opening");
+        moduleAnimator.Play("PartyBoxOpening");
     }
 
     void ClosePartyBox()
@@ -334,7 +360,7 @@ public class BuildAModule : MonoBehaviour {
         }
 
         // Close the box
-        partyBoxAnimator.Play("Closing");
+        moduleAnimator.Play("PartyBoxClosing");
 
         switch (nextSelection)
         {
@@ -349,10 +375,7 @@ public class BuildAModule : MonoBehaviour {
                 break;
 
             case EMechanism.Quirk:
-                partyBoxAnimator.gameObject.SetActive(false);
-
-                InitializeMechanisms();
-                GenerateChecksumPuzzle();
+                StartCoroutine(BringSelectedMechanismsUp());
                 break;
         }
     }
@@ -385,16 +408,74 @@ public class BuildAModule : MonoBehaviour {
         ClosePartyBox();
     }
 
+    IEnumerator BringSelectedMechanismsUp()
+    {
+        // Attach the selected objects as well as the box to the panel to simulate movement only on those
+        PartyBoxTransform.SetParent(MovablePanelTransform, true);
+        ClipboardTransform.SetParent(MovablePanelTransform, true);
+        selectedOutput.transform.SetParent(MovablePanelTransform, true);
+        selectedInput.transform.SetParent(MovablePanelTransform, true);
+        selectedQuirk.transform.SetParent(MovablePanelTransform, true);
+
+        // Bring the whole panel down
+        moduleAnimator.Play("PanelMoveDown");
+
+        yield return new WaitForSeconds(1.5f);
+
+
+
+        // Initialize Mechanisms
+        // Some mechanisms need the sequence to initialize themselves correctly,
+        // so generate it beforehand to have it available
+        GenerateStartingSequence();
+        InitializeMechanisms();
+        GenerateChecksumPuzzle();
+
+        // Hide Party Box and Clipboard
+        PartyBoxTransform.gameObject.SetActive(false);
+        ClipboardTransform.gameObject.SetActive(false);
+
+        // Show the Stage Counter
+        submissionCounterLedParent.SetActive(true);
+
+        // Bring the panel back up
+        moduleAnimator.Play("PanelMoveUp");
+    }
+
     public void ReceiveDigitFromInput(int digit)
     {
-        if (selectedQuirk.ModuleReceivedDigit())
-        {
+        if (moduleSolved)
+        { return; }
 
-        }
-        else
+        // Check with the Quirk if receiving a digit is accepted or not (Timer or Cookie restrictions for example)
+        if (selectedQuirk.ModuleReceivedDigit() == false)
         {
             ModuleShouldStrike();
+            return;
         }
+
+        // Verify the submitted digit
+        if (digit != finalDigitSequence[nextExpectedDigitIndex])
+        {
+            ModuleLog(true, "You submitted a {0}, but the module expected a {1}!!! STRIKE!!!", digit, finalDigitSequence[nextExpectedDigitIndex]);
+            ModuleShouldStrike();
+            return;
+        }
+
+        // Feedbacks
+        submissionCounterLedRenderers[nextExpectedDigitIndex].material = submissionCounterLedMaterial;
+
+
+        // Check for Solve!!
+        nextExpectedDigitIndex++;
+        if (nextExpectedDigitIndex == 10)
+        {
+            ModuleLog(true, "You submitted a {0}, which is valid. That was all! Module Solved!!", digit);
+            ModuleShouldSolve();
+            return;
+        }
+
+        ModuleLog(true, "You submitted a {0}, which is valid.", digit);
     }
 
 

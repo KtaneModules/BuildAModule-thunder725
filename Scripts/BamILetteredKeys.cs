@@ -85,7 +85,7 @@ public class BamILetteredKeys : BamInput {
             keyLabels[i].text = selectedLetters[i];
             
             int u = i; // Copy of i that doesn't get incremented to not kill the delegate
-            keys[u].OnInteract += delegate() { KeyGotPressed(selectedLetters[u]); return false; };
+            keys[u].OnInteract += delegate() { KeyGotPressed(selectedLetters[u], keys[u]); return false; };
         }
 
         MechanismLog(true, "Initialization Complete");
@@ -93,8 +93,11 @@ public class BamILetteredKeys : BamInput {
         return keys;
     }
 
-    void KeyGotPressed(string pressedKeyLabel)
+    void KeyGotPressed(string pressedKeyLabel, KMSelectable pressedKeySelectable)
     {
+        // Visual and Sound feedback
+        pressedKeySelectable.AddInteractionPunch(0.7f);
+
         int pressedDigit = (Array.IndexOf(BamExtensions.alphabet, pressedKeyLabel) + 1) % 10;
         MechanismLog(true, "Press key '{0}', which refers to digit {1}", pressedKeyLabel, pressedDigit);
 

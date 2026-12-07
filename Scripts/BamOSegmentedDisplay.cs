@@ -40,8 +40,8 @@ public class BamOSegmentedDisplay : BamOutput {
             m.material = segmentOffMaterial;
         }
 
-        StartCoroutine(DebugAllDigits());
-        // StartCoroutine(DisplayAllDigits());
+        // StartCoroutine(DebugAllDigits());
+        StartCoroutine(DisplaySequenceDigits());
 
         MechanismLog(true, "Initialization Complete");
         return new KMSelectable[0];
@@ -66,7 +66,7 @@ public class BamOSegmentedDisplay : BamOutput {
     }
 
 
-    IEnumerator DisplayAllDigits()
+    IEnumerator DisplaySequenceDigits()
     {
         int counter = 0;
 
