@@ -98,6 +98,9 @@ public class BamILetteredKeys : BamInput {
         // Visual and Sound feedback
         pressedKeySelectable.AddInteractionPunch(0.7f);
 
+        if (moduleScriptReference.moduleSolved)
+        { return; }
+
         int pressedDigit = (Array.IndexOf(BamExtensions.alphabet, pressedKeyLabel) + 1) % 10;
         MechanismLog(true, "Press key '{0}', which refers to digit {1}", pressedKeyLabel, pressedDigit);
 

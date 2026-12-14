@@ -14,6 +14,7 @@ public class BuildAModule : MonoBehaviour {
     // Bomb Data
     public KMBombModule thisModule;
     public KMRuleSeedable ruleseedManager;
+    public MonoRandom overridenRuleSeed;
     public KMAudio audioManager;
     public KMBombInfo bombInfo;
     public KMSelectable moduleSelectable;
@@ -79,12 +80,21 @@ public class BuildAModule : MonoBehaviour {
 
     /// <summary> The table of the Symboled Tape, as it can get Rule Seeded it's managed here </summary>
     public int[] symboledTapeTable;
+    /// <summary> The table for the Lights Out, as it can get Rule Seeded it's managed here </summary>
+    public bool[] lightsOutTable;
+
+
+    // Used both as debug for quick playtesting, and as a way for mission-makers to specify which Mechanisms should appear
+    public List<BamMechanism> forcedOutputs;
+    public List<BamMechanism> forcedInputs;
+    public List<BamMechanism> forcedQuirks;
+
 
 
     // Logging Data
     static int moduleIdCounter = 1;
     int moduleId;
-    bool moduleSolved;
+    public bool moduleSolved;
 
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -115,14 +125,15 @@ public class BuildAModule : MonoBehaviour {
             q.HideSelf();
         }
 
+        // Prepare the "On Activate" for when lights turn on
         thisModule.OnActivate += OnActivate;
 
+        // Register party box interactables
         for (int i = 0; i < 3; i++)
         {
             int u = i;
             partyBoxMechanismSelectables[u].OnInteract += delegate () { SelectedMechanismInPartyBox(u); return false; };
         }
-
         moduleSelectable.UpdateChildrenProperly();
     }
 
@@ -147,6 +158,7 @@ public class BuildAModule : MonoBehaviour {
     {
         partyBoxSpawnedPrefabs = new GameObject[3];
 
+        // Open the Party Box for Outputs
         nextSelection = EMechanism.Output;
         OpenPartyBox(nextSelection);
     }
@@ -158,9 +170,21 @@ public class BuildAModule : MonoBehaviour {
 
     void GatherRuleSeed()
     {
-        MonoRandom Rng = ruleseedManager.GetRNG();
+        MonoRandom Rng;
 
-        ModuleLog(true, "Using Ruleseed {0}", Rng.Seed);
+        if (overridenRuleSeed != null)
+        {
+            Rng = overridenRuleSeed;
+
+            ModuleLog(true, "Using Ruleseed {0} given by the Rule Seed Generator", Rng.Seed);
+        }
+        else
+        {
+            Rng = ruleseedManager.GetRNG();
+
+            ModuleLog(true, "Using Ruleseed {0}", Rng.Seed);
+        }
+        
 
 
         if (Rng.Seed == 1)
@@ -170,6 +194,9 @@ public class BuildAModule : MonoBehaviour {
             // Even in ruleseed 1 it's shuffled because who cares
             symboledTapeTable = Rng.ShuffleFisherYates(new int[30] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 });
             ModuleLog(false, "Symboled Tape Table in reading order is {0}", symboledTapeTable.Join());
+
+            // Lights Out is Set (not S.E.T.)
+            lightsOutTable = new bool[16] { true, false, true, false, true, false, false, true, false, true, true, true, true, false, true, false };
             return;
         }
 
@@ -190,6 +217,11 @@ public class BuildAModule : MonoBehaviour {
         // Symboled Tape
         symboledTapeTable = Rng.ShuffleFisherYates(new int[30] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 });
         ModuleLog(false, "Symboled Tape Table in reading order is {0}", symboledTapeTable.Join());
+
+
+        // Lights Out
+        lightsOutTable = Rng.ShuffleFisherYates(new bool[16] { true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false });
+        ModuleLog(false, "Lights Out Table in reading order is {0}", lightsOutTable.Join());
     }
 
     void GenerateStartingSequence()
@@ -344,16 +376,78 @@ public class BuildAModule : MonoBehaviour {
         partyBoxWholeSelectableBlocker.SetActive(false);
 
         // Determine which 3 Mechanisms are gonna be summoned
+        // while using the "Must Be Present" debug tools
         shownMechanisms = null;
+        List<BamMechanism> forcedMechanisms;
+        List<BamMechanism> availableMechanisms;
+
         switch (mechanismType)
         {
-            case EMechanism.Output: shownMechanisms = availableOutputs.Shuffle().Take(3).ToArray(); break;
-            case EMechanism.Input: shownMechanisms = availableInputs.Shuffle().Take(3).ToArray(); break;
-            case EMechanism.Quirk: shownMechanisms = availableQuirks.Shuffle().Take(3).ToArray(); break;
-            default: ModuleLog(true, "Received unknown Mechanism Type to open Party Box: {0}. Solving module.", mechanismType); ModuleShouldSolve(); break;
+            case EMechanism.Output:
+                forcedMechanisms = forcedOutputs;
+                availableMechanisms = availableOutputs;
+                break;
+
+            // Repeat ditto for the other cases!
+            case EMechanism.Input:
+                forcedMechanisms = forcedInputs;
+                availableMechanisms = availableInputs;
+                break;
+
+            case EMechanism.Quirk:
+                forcedMechanisms = forcedQuirks;
+                availableMechanisms = availableQuirks;
+                break;
+
+            default:
+                ModuleLog(true, "Received unknown Mechanism Type to open Party Box: {0}. Solving module.", mechanismType);
+                ModuleShouldSolve();
+                return;
         }
 
-        ModuleLog(true, "Opening the Box to show your available {0}! Your options are {1}!!", mechanismType.ToString(), shownMechanisms.Select(x => x.mechanismName).Join(", "));
+        // Verify the Forced Mechanism Count for this type
+        if (forcedMechanisms.Count(m => m != null) > 0)
+        {
+            ModuleLog(true, "Some {0} have been forced to appear: {1}",
+                mechanismType.ToString(), forcedMechanisms.Select(m => m.mechanismName).Join(" // "));
+
+            // They must all be of the expected type
+            if (forcedMechanisms.Count(m => m.mechanismType != mechanismType) != 0)
+            {
+                ModuleLog(true, "This list will be ignored as the following mechanisms aren't actually {0}: {1}",
+                    mechanismType.ToString(),
+                    forcedMechanisms.Where(m => m.mechanismType != mechanismType).Select(m => m.mechanismName).Join(" // "));
+                shownMechanisms = availableMechanisms.Shuffle().Take(3).ToArray();
+                
+                goto mechanismsHaveBeenChosen;
+            }
+
+            // There must not be more than 3
+            if (forcedMechanisms.Count(m => m != null) > 3)
+            {
+                ModuleLog(true, "That is more than 3, so this list will be ignored");
+                shownMechanisms = availableMechanisms.Shuffle().Take(3).ToArray();
+                goto mechanismsHaveBeenChosen;
+            }
+
+            // Fill the list with other possibilities until there are 3 exactly
+            List<BamMechanism> _shownMechs = forcedMechanisms;
+            for (int i = _shownMechs.Count - 3; i < 0; i++)
+            {
+                _shownMechs.Add(availableMechanisms.Where(m => _shownMechs.Contains(m) == false).PickRandom());
+            }
+
+            // Shuffle and apply
+            shownMechanisms = _shownMechs.Shuffle().ToArray();
+            goto mechanismsHaveBeenChosen;
+        }
+
+        // If no mechanisms have been forced, just pick 3
+        shownMechanisms = availableMechanisms.Shuffle().Take(3).ToArray();
+
+
+    mechanismsHaveBeenChosen:
+        ModuleLog(true, "Opening the Box to show your available {0}s! Your options are {1}!!", mechanismType.ToString(), shownMechanisms.Select(x => x.mechanismName).Join(", "));
 
         // Show them inside of the box
         for (int i = 0; i < 3; i ++)
@@ -459,16 +553,17 @@ public class BuildAModule : MonoBehaviour {
         moduleAnimator.Play("PanelMoveUp");
     }
 
-    public void ReceiveDigitFromInput(int digit)
+    /// <summary> Returns true if the digit was correct </summary>
+    public bool ReceiveDigitFromInput(int digit)
     {
         if (moduleSolved)
-        { return; }
+        { return false; }
 
         // Check with the Quirk if receiving a digit is accepted or not (Timer or Cookie restrictions for example)
         if (selectedQuirk.ModuleReceivedDigit() == false)
         {
             ModuleShouldStrike();
-            return;
+            return false;
         }
 
         // Verify the submitted digit
@@ -476,7 +571,7 @@ public class BuildAModule : MonoBehaviour {
         {
             ModuleLog(true, "You submitted a {0}, but the module expected a {1}!!! STRIKE!!!", digit, finalDigitSequence[nextExpectedDigitIndex]);
             ModuleShouldStrike();
-            return;
+            return false;
         }
 
         // Feedbacks
@@ -489,10 +584,11 @@ public class BuildAModule : MonoBehaviour {
         {
             ModuleLog(true, "You submitted a {0}, which is valid. That was all! Module Solved!!", digit);
             ModuleShouldSolve();
-            return;
+            return true;
         }
 
         ModuleLog(true, "You submitted a {0}, which is valid.", digit);
+        return true;
     }
 
 
@@ -520,7 +616,7 @@ public class BuildAModule : MonoBehaviour {
     //    Usual Module Business
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
-    void ModuleShouldStrike()
+    public void ModuleShouldStrike()
     {
         ModuleLog(true, "!! Strike Delivered !!");
 
