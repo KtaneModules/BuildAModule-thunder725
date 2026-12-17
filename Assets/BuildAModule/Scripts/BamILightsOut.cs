@@ -123,10 +123,6 @@ public class BamILightsOut : BamInput
         submitButton.AddInteractionPunch(0.5f);
 
         moduleScriptReference.ReceiveDigitFromInput(onButtons.Count(x => x == true));
-
-        if (moduleScriptReference.moduleSolved)
-        { return false; }
-
         return false;
     }
 }

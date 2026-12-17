@@ -1,0 +1,8 @@
+{
+  "name": "BuildAModule",
+  "references": [
+    "GameProxies"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": []
+}

@@ -77,6 +77,10 @@ public class BuildAModule : MonoBehaviour {
 
     /// <summary> Strikes insta-kill the bomb </summary>
     public bool blackHoleBombPresent;
+    /// <summary>
+    /// Final pass of number crunching before the end
+    /// </summary>
+    public bool massiveWiresPresent;
 
     /// <summary> The table of the Symboled Tape, as it can get Rule Seeded it's managed here </summary>
     public int[] symboledTapeTable;
@@ -255,6 +259,13 @@ public class BuildAModule : MonoBehaviour {
             subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[i]);
         }
 
+
+        if (massiveWiresPresent)
+        {
+            ModuleLog(true, "A Massive Amount of Wires is present, so {0} will be applied once more", operatorsToApply[0].ToString());
+            subsequentSequence = ApplyWireHalfOperatorToSequence(subsequentSequence, operatorsToApply[0]);
+        }
+        
         finalDigitSequence = subsequentSequence;
         nextExpectedDigitIndex = 0;
         ModuleLog(true, "Final Digit Sequence to submit is {0}", finalDigitSequence.Join(""));
@@ -364,6 +375,74 @@ public class BuildAModule : MonoBehaviour {
         return _return;
     }
 
+
+    int[] ApplyWireHalfOperatorToSequence(int[] initialSequence, EOperator _operator)
+    {
+        ModuleLog(true, "Half-Applying the operator {0} to the sequence {1}", _operator, initialSequence.Join(""));
+        int[] _return = new int[10] { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+        // Split the sequence into two subsequences
+        int[] smallerDigits = new int[5];
+        int[] biggerDigits = new int[5];
+
+        for (int i = 0; i < 5; i++)
+        {
+            if (initialSequence[2 * i] > initialSequence[2 * i + 1])
+            {
+                biggerDigits[i] = initialSequence[2 * i];
+                smallerDigits[i] = initialSequence[2 * i + 1];
+            }
+            else
+            {
+                smallerDigits[i] = initialSequence[2 * i];
+                biggerDigits[i] = initialSequence[2 * i + 1];
+            }
+        }
+        ModuleLog(true, "Split the sequence into the bigger {0} and the smaller {1} strings", biggerDigits.Join(""), smallerDigits.Join(""));
+
+
+        // Do the math
+        for (int i = 0; i < 5; i++)
+        {
+            switch (_operator)
+            {
+                case EOperator.Addition:
+                    _return[i] = (biggerDigits[i] + smallerDigits[i]) % 10;
+                    break;
+
+                case EOperator.Subtraction:
+                    _return[i] = Mathf.Abs(biggerDigits[i] - smallerDigits[i]) % 10;
+                    break;
+
+                case EOperator.Multiplication:
+                    _return[i] = (biggerDigits[i] * smallerDigits[i]) % 10;
+                    break;
+
+                case EOperator.DigitalRoot:
+                    _return[i] = BamExtensions.DigitalRoot(biggerDigits[i] + smallerDigits[i]);
+                    break;
+
+                case EOperator.XOR:
+                    _return[i] = (biggerDigits[i] ^ smallerDigits[i]) % 10;
+                    break;
+
+                case EOperator.Modulo:
+                    // x%0 => x     x%1 => 0
+                    _return[i] = BamExtensions.Modulo(biggerDigits[i], smallerDigits[i]);
+                    break;
+
+                case EOperator.Power:
+                    _return[i] = (int)Mathf.Pow(biggerDigits[i], smallerDigits[i]) % 10;
+                    break;
+
+
+            }
+        }
+
+        ModuleLog(true, "Resulting sequence is {0}", _return.Join(""));
+
+        return _return;
+    }
 
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -562,6 +641,7 @@ public class BuildAModule : MonoBehaviour {
         // Check with the Quirk if receiving a digit is accepted or not (Timer or Cookie restrictions for example)
         if (selectedQuirk.ModuleReceivedDigit() == false)
         {
+            ModuleLog(true, "You tried to submit a {0}, but the Quirk rejected the input!", digit);
             ModuleShouldStrike();
             return false;
         }

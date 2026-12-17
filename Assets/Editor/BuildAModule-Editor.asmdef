@@ -1,0 +1,10 @@
+{
+  "name": "BuildAModule-Editor",
+  "references": [
+    "BuildAModule"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": []
+}

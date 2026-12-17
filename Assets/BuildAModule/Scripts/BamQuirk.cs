@@ -1,8 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class BamQuirk : BamMechanism
+﻿public class BamQuirk : BamMechanism
 {
     public override void HideSelf()
     {

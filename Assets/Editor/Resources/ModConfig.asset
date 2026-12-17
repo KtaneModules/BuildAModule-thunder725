@@ -11,11 +11,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 615501dbe4f3fe94fbf4b564abb10237, type: 3}
   m_Name: ModConfig
   m_EditorClassIdentifier: 
-  id: 
-  title: 
-  author: 
-  description: 
-  version: 
+  id: BuildAModule
+  title: Build-A-Module
+  author: thunder725
+  description: "\"Warranty gets voided upon startup. Keep away from children. Once
+    opened, store in a cold and dry place and use within three days. In case of an
+    emergency, call Steel Crate Factory at (613) 555-5863. All rights reserved.\"\n\nBuild
+    your own module from the available mechanisms, then solve it.\n\nCreated by thunder725
+    for the KTANE Secret Santa 2026!\nManual can be found at https://ktane.timwi.de/\r\n\r\nIncludes
+    Rule Seed support.\nTwitch Plays, Colourblind and Souvenir support to be added.\n\nSecret
+    Santa prompt (by Obvious): \"A module where the defuser has to make a choice on
+    what gets solved.\"\n\n=-= Version History =-=\r\n=-= 1.0\r\n- Initial Release"
+  version: 0.1.0
   outputFolder: build
   debugBuild: 1
   previewImage: {fileID: 0}
