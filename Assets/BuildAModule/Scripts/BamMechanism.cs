@@ -37,4 +37,7 @@ public abstract class BamMechanism : MonoBehaviour {
 
 	public virtual void RuleSeedGotSelected()
 	{ }
+
+	public virtual void ReceiveModuleSolve()
+	{ }
 }

@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class BamODigitDial : BamOutput
 {
@@ -10,6 +12,7 @@ public class BamODigitDial : BamOutput
     [SerializeField] GameObject digitParent, meshesParent;
 
     int[] newDigitOrder;
+    List<int> digitSequence;
     const float angleBetweenDigits = 36f;
     const float needleRotationSpeed = 200f;
 
@@ -39,6 +42,9 @@ public class BamODigitDial : BamOutput
         for (int i = 0; i < 10; i++) { digitTexts[i].text = newDigitOrder[i].ToString(); }
         MechanismLog(true, "Digits on the Dial will be shown in the order {0}, starting at the top going clockwise.", newDigitOrder.Join());
 
+        // Add the to-be-ignored digits
+        GenerateDigitSequence();
+
         // Start the rotation!!
         StartCoroutine(RotateNeedleForever());
 
@@ -46,11 +52,66 @@ public class BamODigitDial : BamOutput
         return new KMSelectable[0];
     }
 
+    void GenerateDigitSequence()
+    {
+        digitSequence = new List<int>();
+
+        // Add the 10 digits
+        for (int i = 0; i < 10; i ++)
+        {
+            int digitToAdd = moduleScriptReference.startingDigitSequence[i];
+
+            digitSequence.Add(digitToAdd);
+
+            if (i == 9)
+            {
+                // Potentially add 1 decoy, but that's it
+                if (Random.value <= 0.2f)
+                { digitSequence.Add(GetRandomDigitWithSameParity(digitToAdd)); }
+                break;
+            }
+
+            // For every other digit
+            // if the next digit is the same parity, add a decoy
+            // if it's not the same parity, you *can* add a decoy but it's not necessary (we don't want to transmit 20 numbers either)
+
+            if (IsDigitEven(digitToAdd) == IsDigitEven(moduleScriptReference.startingDigitSequence[i+1]))
+            {
+                digitSequence.Add(GetRandomDigitWithSameParity(digitToAdd));
+            }
+            else
+            {
+                if (Random.value <= 0.2f)
+                { digitSequence.Add(GetRandomDigitWithSameParity(digitToAdd)); }
+            }
+        }
+
+
+        MechanismLog(true, "With the added decoy same-parity digits, the transmitted sequence will be {0}", digitSequence.Join(""));
+    }
+
+    // Return a random digit that's Even or Odd
+    int GetRandomDigitFromParity(bool mustBeEven)
+    {
+        return Random.Range(0, 4) * 2 + (mustBeEven ? 0 : 1);
+    }
+
+    // Determine if a digit is Even or Odd
+    bool IsDigitEven(int digit)
+    {
+        return digit % 2 == 0;
+    }
+
+    int GetRandomDigitWithSameParity(int digit)
+    {
+        return GetRandomDigitFromParity(IsDigitEven(digit));
+    }
+
     IEnumerator RotateNeedleForever()
     {
         rotationDirection = 1; // Clockwise
         nextShownDigitIndex = 0;
-        nextTargetAngle = Array.IndexOf(newDigitOrder, moduleScriptReference.startingDigitSequence[nextShownDigitIndex]) * angleBetweenDigits;
+        nextTargetAngle = Array.IndexOf(newDigitOrder, digitSequence[nextShownDigitIndex]) * angleBetweenDigits;
         fullRotationsLeft = 1; // Make a really quick defuser able to catch the first output
         ignoreCurrentRotation = true; 
 
@@ -79,7 +140,7 @@ public class BamODigitDial : BamOutput
                 nextShownDigitIndex++;
 
                 // Did all digits? Do 3 full rotations!
-                if (nextShownDigitIndex == 10)
+                if (nextShownDigitIndex == digitSequence.Count)
                 {
                     nextShownDigitIndex = 0;
                     ignoreCurrentRotation = true;
@@ -87,7 +148,7 @@ public class BamODigitDial : BamOutput
                 }
 
                 // Determine the next Target Angle!
-                nextTargetAngle = Array.IndexOf(newDigitOrder, moduleScriptReference.startingDigitSequence[nextShownDigitIndex]) * angleBetweenDigits;
+                nextTargetAngle = Array.IndexOf(newDigitOrder, digitSequence[nextShownDigitIndex]) * angleBetweenDigits;
             }
             else
             {

@@ -82,6 +82,11 @@ public class BuildAModule : MonoBehaviour {
     /// </summary>
     public bool massiveWiresPresent;
 
+    /// <summary>
+    /// Inverted Pyramid inverts the operators and submission
+    /// </summary>
+    public bool invertedPyramidPresent;
+
     /// <summary> The table of the Symboled Tape, as it can get Rule Seeded it's managed here </summary>
     public int[] symboledTapeTable;
     /// <summary> The table for the Lights Out, as it can get Rule Seeded it's managed here </summary>
@@ -111,6 +116,7 @@ public class BuildAModule : MonoBehaviour {
         // Show or Hide other elements
         submissionCounterLedParent.SetActive(false);
         PartyBoxTransform.gameObject.SetActive(true);
+        ClipboardTransform.gameObject.SetActive(true);
 
         // Hide all Mechanisms
         foreach (BamMechanism o in availableOutputs)
@@ -251,13 +257,26 @@ public class BuildAModule : MonoBehaviour {
 
 
         EOperator[] operatorsToApply = operatorTable[GetIndexInOperatorsTable()];
-        ModuleLog(true, "Operators to apply are {0}", operatorsToApply.Join());
-
         int[] subsequentSequence = startingDigitSequence;
-        for (int i = 0; i < 3; i ++)
+
+        if (invertedPyramidPresent == true)
         {
-            subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[i]);
+            ModuleLog(true, "Operators to apply are {0}, but the Inverted Pyramid reverses them to {1}",
+                operatorsToApply.Join(), operatorsToApply.Reverse().Join());
+            for (int i = 0; i < 3; i++)
+            {
+                subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[2-i]);
+            }
         }
+        else
+        {
+            ModuleLog(true, "Operators to apply are {0}", operatorsToApply.Join());
+            for (int i = 0; i < 3; i++)
+            {
+                subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[i]);
+            }
+        }
+        
 
 
         if (massiveWiresPresent)
@@ -268,7 +287,16 @@ public class BuildAModule : MonoBehaviour {
         
         finalDigitSequence = subsequentSequence;
         nextExpectedDigitIndex = 0;
-        ModuleLog(true, "Final Digit Sequence to submit is {0}", finalDigitSequence.Join(""));
+        if (invertedPyramidPresent == true)
+        {
+            finalDigitSequence = finalDigitSequence.Reverse().ToArray();
+            ModuleLog(true, "Final Digit Sequence to submit is {0}, but the Inverted Pyramid reverses it to {1}", subsequentSequence.Join(""), finalDigitSequence.Join(""));
+        }
+        else
+        {
+            ModuleLog(true, "Final Digit Sequence to submit is {0}", finalDigitSequence.Join(""));
+        }
+        
     }
 
     int GetIndexInOperatorsTable()
@@ -752,6 +780,11 @@ public class BuildAModule : MonoBehaviour {
     void ModuleShouldSolve()
     {
         ModuleLog(true, "Module Solved");
+
+        selectedOutput.ReceiveModuleSolve();
+        selectedInput.ReceiveModuleSolve();
+        selectedQuirk.ReceiveModuleSolve();
+
         moduleSolved = true;
         thisModule.HandlePass();
     }
