@@ -23,6 +23,7 @@ GameObject:
   - component: {fileID: 23424077806946098}
   - component: {fileID: 114058769881318614}
   - component: {fileID: 135567946770862608}
+  - component: {fileID: 114599739621226160}
   m_Layer: 0
   m_Name: DockedWirePlug
   m_TagString: Untagged
@@ -40,6 +41,7 @@ GameObject:
   - component: {fileID: 4556361629877412}
   - component: {fileID: 33082901154968496}
   - component: {fileID: 23299235988020816}
+  - component: {fileID: 114677829388593830}
   m_Layer: 0
   m_Name: Socket
   m_TagString: Untagged
@@ -277,6 +279,32 @@ MonoBehaviour:
   wireIndex: 0
   parentWiresAndPlugs: {fileID: 0}
   plugObject: {fileID: 1332890289658604}
+--- !u!114 &114599739621226160
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1185059115725764}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1005838349, guid: 45b809be76fd7a3468b6f517bced6f28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShaderNames:
+  - KT/Mobile/DiffuseTint
+--- !u!114 &114677829388593830
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1332890289658604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -1005838349, guid: 45b809be76fd7a3468b6f517bced6f28, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShaderNames:
+  - KT/Mobile/DiffuseTint
 --- !u!114 &114868705428947438
 MonoBehaviour:
   m_ObjectHideFlags: 1

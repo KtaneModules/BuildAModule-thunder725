@@ -1,12 +1,16 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
+using System.Collections;
 using UnityEngine;
 
-public class BamOSegmentedDisplay : BamOutput {
+
+public class BamOSegmentedDisplayOutput : BamOutput {
 
     [SerializeField] GameObject baseGameobject;
 	[SerializeField] MeshRenderer[] segments;
-    [SerializeField] Material segmentOnMaterial, segmentOffMaterial;
+    [SerializeField] Material[] segmentOnMaterials;
+    [SerializeField] Material segmentOffMaterial;
+
+    int[] materialsToUse;
 
     readonly bool[][] digitSegments = new bool[10][]
     {
@@ -40,6 +44,19 @@ public class BamOSegmentedDisplay : BamOutput {
             m.material = segmentOffMaterial;
         }
 
+
+        // Make it so 3 different red materials are used
+        // Subsequent ones are guaranteed to be different,
+        // This way, the same digit in a row will still have difference
+        materialsToUse = new int[10];
+        int mat = 0;
+        for (int i = 0; i < 10; i ++)
+        {
+            materialsToUse[i] = mat;
+            mat = (mat + UnityEngine.Random.Range(1, 3)) % 3;
+        }
+
+
         // StartCoroutine(DebugAllDigits());
         StartCoroutine(DisplaySequenceDigits());
 
@@ -47,7 +64,7 @@ public class BamOSegmentedDisplay : BamOutput {
         return new KMSelectable[0];
     }
 
-    void DisplaySingleDigit(int digit)
+    void DisplaySingleDigit(int digit, int counter)
     {
         // Method to turn them all off
         if (digit == -1)
@@ -61,7 +78,7 @@ public class BamOSegmentedDisplay : BamOutput {
 
         for (int i = 0; i < 6; i ++)
         {
-            segments[i].material = digitSegments[digit][i] ? segmentOnMaterial : segmentOffMaterial;
+            segments[i].material = digitSegments[digit][i] ? segmentOnMaterials[materialsToUse[counter]] : segmentOffMaterial;
         }
     }
 
@@ -72,16 +89,17 @@ public class BamOSegmentedDisplay : BamOutput {
 
         while (true)
         {
-            if (counter == 10)
+            if (counter >= 10)
             {
-                DisplaySingleDigit(-1);
+                DisplaySingleDigit(-1, 0);
             }
             else
             {
-                DisplaySingleDigit(moduleScriptReference.startingDigitSequence[counter]);
+                DisplaySingleDigit(moduleScriptReference.startingDigitSequence[counter], counter);
             }
 
-            counter = (counter + 1) % 11;
+            // %13 makes it so the "pause empty display" lasts for 3 digits time-wise
+            counter = (counter + 1) % 13;
 
             yield return new WaitForSeconds(1f);
         }
@@ -98,11 +116,11 @@ public class BamOSegmentedDisplay : BamOutput {
         {
             if (counter == 10)
             {
-                DisplaySingleDigit(-1);
+                DisplaySingleDigit(-1, 0);
             }
             else
             {
-                DisplaySingleDigit(counter);
+                DisplaySingleDigit(counter, counter);
             }
 
             counter = (counter + 1) % 11;

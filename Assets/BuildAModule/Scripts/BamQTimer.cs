@@ -51,7 +51,7 @@ public class BamQTimer : BamQuirk {
 
         while (currentTime > 0)
         {
-            currentTime -= Time.deltaTime;
+            currentTime = Mathf.Max(currentTime - Time.deltaTime, 0);
 
             if (currentTime <= 0)
             {

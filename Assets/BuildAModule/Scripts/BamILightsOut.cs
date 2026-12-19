@@ -1,6 +1,4 @@
-﻿using HarmonyLib;
-using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
 using System.Linq;
 using UnityEngine;
 
@@ -39,14 +37,14 @@ public class BamILightsOut : BamInput
 
         MechanismLog(true, "Initialization Semi-Complete, waiting for Rule Seed");
         // Return the Lights Out so their parenting can be properly done, and the Submit Button too!!
-        return allButtons.AddItem(submitButton).ToArray();
+        return allButtons.Concat(new KMSelectable[1] { submitButton }).ToArray();
     }
 
     // Initialization needs Rule Seed
     public override void RuleSeedGotSelected()
     {
         // Retrieve the allowed buttons from the Rule Seed
-        enabledButtons = moduleScriptReference.lightsOutTable;
+        enabledButtons = moduleScriptReference.lightsOutTable.Select(x => x == 1).ToArray();
 
         for (int i = 0; i < 16; i++)
         {

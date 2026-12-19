@@ -1,4 +1,5 @@
-﻿using KModkit;
+﻿#pragma warning disable IDE0044
+using KModkit;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -37,19 +38,18 @@ public class BuildAModule : MonoBehaviour {
     
     EOperator[][] operatorTable = new EOperator[9][]
     {
-        new EOperator[3] { EOperator.Addition, EOperator.Subtraction, EOperator.Multiplication },
-        new EOperator[3] { EOperator.DigitalRoot, EOperator.Subtraction, EOperator.Multiplication },
-        new EOperator[3] { EOperator.Addition, EOperator.Multiplication, EOperator.Subtraction },
-        new EOperator[3] { EOperator.Multiplication, EOperator.Subtraction, EOperator.Subtraction },
-        new EOperator[3] { EOperator.DigitalRoot, EOperator.Addition, EOperator.Subtraction },
-        new EOperator[3] { EOperator.Subtraction, EOperator.Addition, EOperator.Subtraction },
-        new EOperator[3] { EOperator.Addition, EOperator.Multiplication, EOperator.DigitalRoot },
-        new EOperator[3] { EOperator.Subtraction, EOperator.DigitalRoot, EOperator.Multiplication },
-        new EOperator[3] { EOperator.Multiplication, EOperator.Multiplication, EOperator.Subtraction },
+        new EOperator[2] { EOperator.Addition, EOperator.Subtraction },
+        new EOperator[2] { EOperator.DigitalRoot, EOperator.Subtraction },
+        new EOperator[2] { EOperator.Addition, EOperator.Multiplication },
+        new EOperator[2] { EOperator.Multiplication, EOperator.Subtraction },
+        new EOperator[2] { EOperator.DigitalRoot, EOperator.Addition },
+        new EOperator[2] { EOperator.Subtraction, EOperator.Addition },
+        new EOperator[2] { EOperator.DigitalRoot, EOperator.Multiplication },
+        new EOperator[2] { EOperator.Subtraction, EOperator.DigitalRoot },
+        new EOperator[2] { EOperator.Multiplication, EOperator.Addition },
     };
     EOperator[] selectedOperators;
-
-
+    
 
 
     // Party Box
@@ -86,11 +86,38 @@ public class BuildAModule : MonoBehaviour {
     /// Inverted Pyramid inverts the operators and submission
     /// </summary>
     public bool invertedPyramidPresent;
+    /// <summary>
+    /// 20 Resistors Welded Together present, meaning digits must become unique
+    /// </summary>
+    public bool resistorsPresent;
+
+    /// <summary>
+    /// Clockwork Tower's digits, in the exact spot of 0123456789 in Rule Seed 1
+    /// </summary>
+    public int[] clockworkTowerDigit;
 
     /// <summary> The table of the Symboled Tape, as it can get Rule Seeded it's managed here </summary>
     public int[] symboledTapeTable;
     /// <summary> The table for the Lights Out, as it can get Rule Seeded it's managed here </summary>
-    public bool[] lightsOutTable;
+    public int[] lightsOutTable;
+    readonly int[][] possibleLightsOut = new int[10][]
+    {
+        new int[16]{ 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0 },
+        new int[16]{ 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1 },
+        new int[16]{ 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1 },
+        new int[16]{ 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 0 },
+        new int[16]{ 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1 },
+        new int[16]{ 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1 },
+        new int[16]{ 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0 },
+        new int[16]{ 1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1 },
+        new int[16]{ 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1 },
+        new int[16]{ 0, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1 },
+    };
+
+    /// <summary>
+    /// Table for the Tap Code Tapper, with the 9th item being 4 taps in a row
+    /// </summary>
+    public int[] tapCodeTable;
 
 
     // Used both as debug for quick playtesting, and as a way for mission-makers to specify which Mechanisms should appear
@@ -206,7 +233,13 @@ public class BuildAModule : MonoBehaviour {
             ModuleLog(false, "Symboled Tape Table in reading order is {0}", symboledTapeTable.Join());
 
             // Lights Out is Set (not S.E.T.)
-            lightsOutTable = new bool[16] { true, false, true, false, true, false, false, true, false, true, true, true, true, false, true, false };
+            lightsOutTable = new int[16] { 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0 };
+
+            // Clockwork Tower
+            clockworkTowerDigit = new int[10] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
+
+            // Tap Code
+            tapCodeTable = new int[10] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 };
             return;
         }
 
@@ -219,7 +252,7 @@ public class BuildAModule : MonoBehaviour {
 
         for (int i = 0; i < 9; i++)
         {
-            operatorTable[i] = Rng.ShuffleFisherYates(new List<int>() { 0, 0, 1, 1, 2, 2, 3, 3 }).Take(3).Select(x => selectedOperators[x]).ToArray();
+            operatorTable[i] = Rng.ShuffleFisherYates(new List<int>() { 0, 0, 1, 1, 2, 2, 3, 3 }).Take(2).Select(x => selectedOperators[x]).ToArray();
         }
         ModuleLog(false, "Operators Table is {0}", operatorTable.Select(x => x.Join(" ")).Join(" // "));
 
@@ -230,8 +263,18 @@ public class BuildAModule : MonoBehaviour {
 
 
         // Lights Out
-        lightsOutTable = Rng.ShuffleFisherYates(new bool[16] { true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false });
+        lightsOutTable = possibleLightsOut[Rng.Next(0, possibleLightsOut.Length)];
         ModuleLog(false, "Lights Out Table in reading order is {0}", lightsOutTable.Join());
+
+
+        // Clockwork Tower
+        clockworkTowerDigit = Rng.ShuffleFisherYates(new int[10] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+        ModuleLog(false, "Clockwork Tower digits, in replacement of 0123456789, are {0}", clockworkTowerDigit.Join());
+
+        // Tap Code
+        tapCodeTable = Rng.ShuffleFisherYates(new int[10] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 });
+        ModuleLog(false, "Tap Code table in reading order is {0}, with {1} being 4 taps in a row",
+            tapCodeTable.Take(9).Join(), tapCodeTable[9]);
     }
 
     void GenerateStartingSequence()
@@ -263,15 +306,15 @@ public class BuildAModule : MonoBehaviour {
         {
             ModuleLog(true, "Operators to apply are {0}, but the Inverted Pyramid reverses them to {1}",
                 operatorsToApply.Join(), operatorsToApply.Reverse().Join());
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
             {
-                subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[2-i]);
+                subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[1-i]);
             }
         }
         else
         {
             ModuleLog(true, "Operators to apply are {0}", operatorsToApply.Join());
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
             {
                 subsequentSequence = ApplyOperatorToSequence(subsequentSequence, operatorsToApply[i]);
             }
@@ -398,7 +441,38 @@ public class BuildAModule : MonoBehaviour {
             }
         }
 
-        ModuleLog(true, "Resulting sequence is {0}", _return.Join(""));
+        if (resistorsPresent)
+        {
+            // Save the sequence before modification
+            int[] previousReturn = _return.ToArray();
+            List<int> presentDigits = new List<int>();
+
+            // For each digit
+            for (int i = 0; i < 10; i ++)
+            {
+                int digit = previousReturn[i];
+
+                // If it's already present, update it
+                while (presentDigits.Contains(digit))
+                {
+                    digit = (digit + 1) % 10;
+                }
+
+                // Then save it at the end
+                presentDigits.Add(digit);
+                _return[i] = digit;
+            }
+
+
+            ModuleLog(true, "Resulting sequence is {0}; but with the presence of 20 Resistors Welded Together, it becomes {1}",
+                previousReturn.Join(""), _return.Join(""));
+        }
+        else
+        {
+            ModuleLog(true, "Resulting sequence is {0}", _return.Join(""));
+        }
+
+        
 
         return _return;
     }
@@ -462,9 +536,10 @@ public class BuildAModule : MonoBehaviour {
                 case EOperator.Power:
                     _return[i] = (int)Mathf.Pow(biggerDigits[i], smallerDigits[i]) % 10;
                     break;
-
-
             }
+
+            // Repeat the sequence!
+            _return[i + 5] = _return[i];
         }
 
         ModuleLog(true, "Resulting sequence is {0}", _return.Join(""));
@@ -660,6 +735,11 @@ public class BuildAModule : MonoBehaviour {
         moduleAnimator.Play("PanelMoveUp");
     }
 
+    public int GetExpectedNextDigit()
+    {
+        return finalDigitSequence[nextExpectedDigitIndex];
+    }
+
     /// <summary> Returns true if the digit was correct </summary>
     public bool ReceiveDigitFromInput(int digit)
     {
@@ -667,7 +747,7 @@ public class BuildAModule : MonoBehaviour {
         { return false; }
 
         // Check with the Quirk if receiving a digit is accepted or not (Timer or Cookie restrictions for example)
-        if (selectedQuirk.ModuleReceivedDigit() == false)
+        if (selectedQuirk.ModuleReceivedDigit(digit) == false)
         {
             ModuleLog(true, "You tried to submit a {0}, but the Quirk rejected the input!", digit);
             ModuleShouldStrike();
@@ -675,7 +755,7 @@ public class BuildAModule : MonoBehaviour {
         }
 
         // Verify the submitted digit
-        if (digit != finalDigitSequence[nextExpectedDigitIndex])
+        if (digit != GetExpectedNextDigit())
         {
             ModuleLog(true, "You submitted a {0}, but the module expected a {1}!!! STRIKE!!!", digit, finalDigitSequence[nextExpectedDigitIndex]);
             ModuleShouldStrike();

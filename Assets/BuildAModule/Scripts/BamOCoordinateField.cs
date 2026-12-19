@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
 using System.Linq;
 using UnityEngine;
 
@@ -8,6 +7,7 @@ public class BamOCoordinateField : BamOutput {
     [SerializeField] KMSelectable LeftArrow, RightArrow;
     [SerializeField] GameObject screenObject;
     [SerializeField] TextMesh screenText;
+    [SerializeField] Transform progressBarCube;
 
     char[] letters = new char[3] { 'A', 'B', 'C' };
     string[] ordinals = new string[9] { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"};
@@ -212,5 +212,6 @@ public class BamOCoordinateField : BamOutput {
     void UpdateCoordinateScreen(string coordinateString)
     {
         screenText.text = coordinateString;
+        progressBarCube.localPosition = new Vector3(Mathf.Lerp(-0.4f, 0.4f, (float)currentShownCoordinateId/9), 0.41f, -0.4f);
     }
 }

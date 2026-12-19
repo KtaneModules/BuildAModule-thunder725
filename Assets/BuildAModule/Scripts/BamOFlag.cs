@@ -1,4 +1,5 @@
-﻿using System;
+﻿#pragma warning disable IDE0044
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -11,7 +12,7 @@ public class BamOFlag : BamOutput {
     // On top of that, I just pick flags that I find pretty or interesting from a game design standpoint, don't @ me
     // And on top of that too, I had to balance flags so that the module stayed colourblind-friendly, so many "three stripes" flags have been cut
     enum Country {
-        Belize, ElSalvador, Honduras, // GMT -6
+        Belize, ElSalvador, // GMT -6
         Bahamas, Jamaica, Panama, // GMT -5
         AntiguaAndBarbuda, Barbados, Dominica, Grenada, // GMT -4
         Argentina, Suriname, // GMT -3
@@ -31,7 +32,7 @@ public class BamOFlag : BamOutput {
         { 9, new Country[]{ Country.Japan, Country.NorthKorea, Country.Palau, Country.SouthKorea} },
         { 8, new Country[]{ Country.Brunei, Country.China, Country.Philippines, Country.Taiwan } },
         { 7, new Country[]{ Country.Cambodia, Country.Laos, Country.Vietnam} },
-        { 6, new Country[]{ Country.Belize,  Country.ElSalvador, Country.Honduras, Country.Bhutan, Country.Kyrgyzstan } },
+        { 6, new Country[]{ Country.Belize,  Country.ElSalvador, Country.Bhutan, Country.Kyrgyzstan } },
         { 5, new Country[]{ Country.Bahamas, Country.Jamaica, Country.Panama, Country.Kazakhstan, Country.Turkmenistan } },
         { 4, new Country[]{ Country.AntiguaAndBarbuda, Country.Barbados, Country.Dominica, Country.Grenada, Country.Seychelles} },
         { 3, new Country[]{ Country.Argentina, Country.Suriname, Country.Belarus, Country.Comoros, Country.Uganda} },
@@ -46,6 +47,7 @@ public class BamOFlag : BamOutput {
     [SerializeField] GameObject screenObject, leftButtonObject, rightButtonObject;
     [SerializeField] KMSelectable leftButtonSelectable, rightButtonSelectable;
     [SerializeField] MeshRenderer screenMeshRenderer;
+    [SerializeField] Transform progressBarCube;
     Material screenMeshMaterial;
 
     int currentlyShownFlagId;
@@ -140,5 +142,6 @@ public class BamOFlag : BamOutput {
     void UpdateScreenFlag(Country flag)
     {
         screenMeshMaterial.SetTexture("_MainTex", countryFlags[flag]);
+        progressBarCube.localPosition = new Vector3(Mathf.Lerp(-0.4f, 0.4f, (float)currentlyShownFlagId/9), 0.41f, -0.415f);
     }
 }

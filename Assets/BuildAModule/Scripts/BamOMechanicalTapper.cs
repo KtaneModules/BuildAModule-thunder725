@@ -1,5 +1,6 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
+using System;
+using System.Collections;
 using UnityEngine;
 
 public class BamOMechanicalTapper : BamOutput {
@@ -9,9 +10,9 @@ public class BamOMechanicalTapper : BamOutput {
     [SerializeField] Transform tapper;
 
 
-    const float timeToGoDown = 0.1f;
+    const float timeToGoDown = 0.05f;
     const float timeIdleAtBottom = 0.15f;
-    const float timeToGoUp = 0.2f;
+    const float timeToGoUp = 0.1f;
     const float timeBetweenTaps = 0.15f;
     const float timeBetweenSequences = 0.8f;
     const float highestTapperDistance = 0.008f;
@@ -81,7 +82,11 @@ public class BamOMechanicalTapper : BamOutput {
         {
             // Register the digits' Taps
             currentDigitIndex = i;
-            Vector2Int taps = tapDefinitions[moduleScriptReference.startingDigitSequence[currentDigitIndex]];
+            // Can't use the Tap Code directly, index it in the Rule Seed table!
+            int digitToShow = moduleScriptReference.startingDigitSequence[currentDigitIndex];
+            // tapDefinitions is still in order 0123456789, but that's not what our table is!
+            // Table uses 1234567890 order, so we offset it by 1
+            Vector2Int taps = tapDefinitions[(Array.IndexOf(moduleScriptReference.tapCodeTable, digitToShow) + 1)%10];
             
             // First sequence of taps
             for (int t = 0; t < taps.x; t ++)

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿#pragma warning disable IDE0044
+using UnityEngine;
 
 public class BamQCookies : BamQuirk {
 
@@ -25,7 +26,7 @@ public class BamQCookies : BamQuirk {
         return new KMSelectable[1] {selectable};
     }
 
-    public override bool ModuleReceivedDigit()
+    public override bool ModuleReceivedDigit(int digit)
     {
         if (CookieHasBeenEaten)
         {

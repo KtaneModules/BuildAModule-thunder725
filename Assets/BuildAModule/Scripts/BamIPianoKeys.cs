@@ -47,8 +47,7 @@ public class BamIPianoKeys : BamInput {
 
 
         waitingForDigitNumber = 0;
-        // We can ask for any number 0-9, so let's ask for 9 which is the most restrictive digit, and it'll always be good
-        PrepareForPress(9);
+        PrepareForNextPress();
 
         MechanismLog(true, "Initialization Complete");
         // Return the Keys Selectables so their parenting can be properly done
@@ -60,30 +59,35 @@ public class BamIPianoKeys : BamInput {
         // Visual and sound feedback
         pressedKeySelectable.AddInteractionPunch(0.5f);
 
-
         if (moduleScriptReference.moduleSolved)
         { return; }
 
-        int pressedDigit = Mathf.Abs(pressedKeyIndex - currentLitKeyIndex);
+        // Since we allow wraparounds, there are 2 different values that are pressed:
+        // pressedDigitDirect which is the value within the same octave
+        // pressedDigitWraparound which is the closest value of the two that is within the neighboring octave
+        int pressedDigitDirect = Mathf.Abs(pressedKeyIndex - currentLitKeyIndex);
+        // To get the octave, check both sides (+12 and -12 semitones), and take the closest one
+        int pressedDigitWraparound = Mathf.Min(Mathf.Abs(pressedKeyIndex - currentLitKeyIndex + 12), Mathf.Abs(pressedKeyIndex - currentLitKeyIndex - 12));
+        
 
-        if (pressedDigit > 9)
+        
+        
+
+        // We have two possibilities, check if one of them is true, and submit it
+        
+        if (pressedDigitDirect == moduleScriptReference.GetExpectedNextDigit())
         {
-            MechanismLog(true, "Pressed key {0}, with {1} lit. Difference (submitted digit) is {2} semitones; but you're not allowed to go above 9!!! Strike!",
-                keyNames[pressedKeyIndex], keyNames[currentLitKeyIndex], pressedDigit);
-            moduleScriptReference.ModuleShouldStrike();
-        }
-        else
-        {
-            MechanismLog(true, "Pressed key {0}, with {1} lit. Difference (submitted digit) is {2} semitones.",
-                keyNames[pressedKeyIndex], keyNames[currentLitKeyIndex], pressedDigit);
+            MechanismLog(true, "Pressed key {0}, with {1} lit. Difference (submitted digit) is {2}.",
+                keyNames[pressedKeyIndex], keyNames[currentLitKeyIndex], pressedDigitDirect);
 
             // Submit, and if it was correct, change the lit key
-            if (moduleScriptReference.ReceiveDigitFromInput(pressedDigit))
+            // It can still be incorrect due to Quirks like Parity Timer or Pile of Cookies though
+            if (moduleScriptReference.ReceiveDigitFromInput(pressedDigitDirect))
             {
                 waitingForDigitNumber++;
                 if (waitingForDigitNumber <= 9)
                 {
-                    PrepareForPress(moduleScriptReference.finalDigitSequence[waitingForDigitNumber]);
+                    PrepareForNextPress();
                 }
                 else
                 {
@@ -94,21 +98,55 @@ public class BamIPianoKeys : BamInput {
                 }
             }
         }
-    }
-
-    void PrepareForPress(int requiredOffset)
-    {
-        // For any required offset, allow indices 0 to (11-offset), as well as (offset) to 12
-        List<int> allowedKeys = new List<int>();
-        for (int i = 0; i < 12; i ++)
+        else if (pressedDigitWraparound == moduleScriptReference.GetExpectedNextDigit())
         {
-            if (i <= 11-requiredOffset || i >= requiredOffset)
+            MechanismLog(true, "Pressed key {0}, with {1} lit. Difference (submitted digit) is {2} when wrapping around to the next octave.",
+                keyNames[pressedKeyIndex], keyNames[currentLitKeyIndex], pressedDigitWraparound);
+
+            // Submit, and if it was correct, change the lit key
+            // It can still be incorrect due to Quirks like Parity Timer or Pile of Cookies though
+            if (moduleScriptReference.ReceiveDigitFromInput(pressedDigitWraparound))
             {
-                allowedKeys.Add(i);
+                waitingForDigitNumber++;
+                if (waitingForDigitNumber <= 9)
+                {
+                    PrepareForNextPress();
+                }
+                else
+                {
+                    for (int i = 0; i < 12; i++)
+                    {
+                        keyLights[i].material = unlitLightMaterial;
+                    }
+                }
             }
         }
+        else
+        {
+            // Send
+            MechanismLog(true, "Pressed key {0}, with {1} lit. Difference (submitted digit) is either {2} or {3} with wraparound, but none are valid.",
+                keyNames[pressedKeyIndex], keyNames[currentLitKeyIndex], pressedDigitDirect, pressedDigitWraparound);
 
-        currentLitKeyIndex = allowedKeys.PickRandom();
+            // Send the smallest number, we don't wanna send a value above 10 for submission that'll look weird in the log!
+            moduleScriptReference.ReceiveDigitFromInput(Mathf.Min(pressedDigitDirect, pressedDigitWraparound));
+        }
+    }
+
+    void PrepareForNextPress() // (int requiredOffset)
+    {
+        // We 
+
+        // // For any required offset, allow indices 0 to (11-offset), as well as (offset) to 12
+        // List<int> allowedKeys = new List<int>();
+        // for (int i = 0; i < 12; i ++)
+        // {
+        //     if (i <= 11-requiredOffset || i >= requiredOffset)
+        //     {
+        //         allowedKeys.Add(i);
+        //     }
+        // }
+
+        currentLitKeyIndex = new int[12] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }.PickRandom();
         for (int i = 0; i < 12; i++)
         {
             keyLights[i].material = i == currentLitKeyIndex ? litLightMaterial : unlitLightMaterial;

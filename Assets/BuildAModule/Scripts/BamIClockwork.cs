@@ -1,11 +1,12 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
+using System.Collections;
 using UnityEngine;
 
 public class BamIClockwork : BamInput {
 
     [SerializeField] GameObject TowerObject, buttonObject, TopDiscButtonObject, MiddleDiscButtonObject, BottomDiscButtonObject;
     [SerializeField] KMSelectable submitButtonSelectable, TopDisc, MiddleDisc, BottomDisc, TopDiscButtonSelectable, MiddleDiscButtonSelectable, BottomDiscButtonSelectable;
+    [SerializeField] TextMesh[] digitTextMeshes;
 
     float[] DiscTargetAngles;
     Coroutine[] DiscRotationCoroutines;
@@ -81,6 +82,16 @@ public class BamIClockwork : BamInput {
         discToRotate.localEulerAngles = Vector3.up * DiscTargetAngles[discIndex];
     }
 
+    public override void RuleSeedGotSelected()
+    {
+        // Initialize the Clockwork Digits!
+        for (int i = 0; i < 10; i ++)
+        {
+            digitTextMeshes[i].text = moduleScriptReference.clockworkTowerDigit[i].ToString();
+        }
+
+    }
+
     bool SubmitDigit()
     {
         /*      
@@ -95,6 +106,9 @@ public class BamIClockwork : BamInput {
                 180         0           N/A         2
                 180         120         N/A         0
                 180         240         N/A         4
+
+                However those are for Rule Seed 1
+                They can be shuffled around, but the digit can be used as a direct index
         */
 
 
@@ -104,23 +118,23 @@ public class BamIClockwork : BamInput {
             {
                 if (DiscTargetAngles[2] == 0)
                 {
-                    moduleScriptReference.ReceiveDigitFromInput(5);
+                    moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[5]);
                 }
                 else if (DiscTargetAngles[2] == 72)
                 {
-                    moduleScriptReference.ReceiveDigitFromInput(9);
+                    moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[9]);
                 }
                 else if (DiscTargetAngles[2] == 144)
                 {
-                    moduleScriptReference.ReceiveDigitFromInput(8);
+                    moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[8]);
                 }
                 else if (DiscTargetAngles[2] == 216)
                 {
-                    moduleScriptReference.ReceiveDigitFromInput(7);
+                    moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[7]);
                 }
                 else if (DiscTargetAngles[2] == 288)
                 {
-                    moduleScriptReference.ReceiveDigitFromInput(6);
+                    moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[6]);
                 }
                 else
                 {
@@ -129,11 +143,11 @@ public class BamIClockwork : BamInput {
             }
             else if (DiscTargetAngles[1] == 120)
             {
-                moduleScriptReference.ReceiveDigitFromInput(3);
+                moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[3]);
             }
             else if (DiscTargetAngles[1] == 240)
             {
-                moduleScriptReference.ReceiveDigitFromInput(1);
+                moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[1]);
             }
             else
             {
@@ -144,15 +158,15 @@ public class BamIClockwork : BamInput {
         {
             if (DiscTargetAngles[1] == 0)
             {
-                moduleScriptReference.ReceiveDigitFromInput(2);
+                moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[2]);
             }
             else if (DiscTargetAngles[1] == 120)
             {
-                moduleScriptReference.ReceiveDigitFromInput(0);
+                moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[0]);
             }
             else if (DiscTargetAngles[1] == 240)
             {
-                moduleScriptReference.ReceiveDigitFromInput(4);
+                moduleScriptReference.ReceiveDigitFromInput(moduleScriptReference.clockworkTowerDigit[4]);
             }
             else
             {
