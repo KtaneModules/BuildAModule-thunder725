@@ -62,7 +62,13 @@ public class BuildAModule : MonoBehaviour {
 
     [SerializeField] Transform PartyBoxTransform, ClipboardTransform;
     [SerializeField] Transform MovablePanelTransform;
+    [SerializeField] GameObject[] ClipboardStrikethroughs;
 
+    [SerializeField] AudioClip[] BoxOpeningSounds;
+    [SerializeField] AudioClip MechanismSelectedSound;
+    [SerializeField] AudioClip[] MechanismSelectedChimes;
+    [SerializeField] AudioClip ModuleSolved;
+    [SerializeField] AudioClip[] BigButtonSounds;
 
 
 
@@ -119,6 +125,25 @@ public class BuildAModule : MonoBehaviour {
     /// </summary>
     public int[] tapCodeTable;
 
+    public int[] wiresAndPlugsValues;
+    readonly int[][] possibleWireAndPlugsValues = new int[5][]
+    {
+        new int[6]{+1, +2, +3, +5, -1, -4},
+        new int[6]{+0, +1, +1, +3, +5, -1},
+        new int[6]{+2, +2, +3, +4, -1, -3},
+        new int[6]{+1, +3, +4, +5, -2, -3},
+        new int[6]{+1, +2, +3, +4, -2, -3}
+    };
+
+    // A Massive Amount of Wires
+    int massiveWiresOperator;
+    int massiveWiresRepeats;
+
+    // Parity Timer
+    public int selectedParityTimerValue;
+
+
+
 
     // Used both as debug for quick playtesting, and as a way for mission-makers to specify which Mechanisms should appear
     public List<BamMechanism> forcedOutputs;
@@ -161,6 +186,9 @@ public class BuildAModule : MonoBehaviour {
             q.gameObject.SetActive(true);
             q.HideSelf();
         }
+        ClipboardStrikethroughs[0].SetActive(false);
+        ClipboardStrikethroughs[1].SetActive(false);
+        ClipboardStrikethroughs[2].SetActive(false);
 
         // Prepare the "On Activate" for when lights turn on
         thisModule.OnActivate += OnActivate;
@@ -240,6 +268,13 @@ public class BuildAModule : MonoBehaviour {
 
             // Tap Code
             tapCodeTable = new int[10] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 };
+
+            // A Massive Amount of Wires
+            massiveWiresOperator = 0;
+            massiveWiresRepeats = 0;
+
+            // Parity Timer
+            selectedParityTimerValue = 0;
             return;
         }
 
@@ -275,6 +310,32 @@ public class BuildAModule : MonoBehaviour {
         tapCodeTable = Rng.ShuffleFisherYates(new int[10] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 });
         ModuleLog(false, "Tap Code table in reading order is {0}, with {1} being 4 taps in a row",
             tapCodeTable.Take(9).Join(), tapCodeTable[9]);
+
+        // Wires and Plugs
+        int[] _plugs = possibleWireAndPlugsValues[Rng.Next(0, possibleWireAndPlugsValues.Length)];
+        wiresAndPlugsValues = Rng.ShuffleFisherYates(_plugs);
+        ModuleLog(false, "Wire and Plugs values in order are {0}", wiresAndPlugsValues.Join());
+
+        // A Massive Amount of Wires
+        massiveWiresOperator = Rng.Next(0, 2);
+        massiveWiresRepeats = Rng.Next(0, 4);
+        ModuleLog(false, "A Massive Amount of Wires will use the {0} operator, and the 5 repeated digits will be {1}.",
+            massiveWiresOperator == 0 ? "first" : "second",
+            massiveWiresRepeats == 0 ? "the first 5 in order" :
+            massiveWiresRepeats == 1 ? "the first 5 in reverse order" :
+            massiveWiresRepeats == 2 ? "9 minus the first 5 in order" : "9 minus the first 5 in reverse order" );
+
+        // Parity Timer
+        selectedParityTimerValue = Rng.Next(0, 8);
+        ModuleLog(false, "Parity Timer will verify the parity of the timer against the parity of {0}",
+            selectedParityTimerValue == 0 ? "the digit you want to submit." :
+            selectedParityTimerValue == 1 ? "the first digit of the Serial Number." :
+            selectedParityTimerValue == 2 ? "the last digit of the Serial Number." :
+            selectedParityTimerValue == 3 ? "the sum of all digits in the Serial Number." :
+            selectedParityTimerValue == 4 ? "the first letter of the Serial Number (A1-Z26)." :
+            selectedParityTimerValue == 5 ? "the last letter of the Serial Number (A1-Z26)." :
+            selectedParityTimerValue == 6 ? "the first digit of the Rule Seed." : "the last digit of the Rule Seed."
+            );
     }
 
     void GenerateStartingSequence()
@@ -324,8 +385,10 @@ public class BuildAModule : MonoBehaviour {
 
         if (massiveWiresPresent)
         {
-            ModuleLog(true, "A Massive Amount of Wires is present, so {0} will be applied once more", operatorsToApply[0].ToString());
-            subsequentSequence = ApplyWireHalfOperatorToSequence(subsequentSequence, operatorsToApply[0]);
+            // Use massiveWiresOperator as this can be Rule Seeded to use the first or second once more
+            ModuleLog(true, "A Massive Amount of Wires is present, so {0} will be applied once more",
+                operatorsToApply[massiveWiresOperator].ToString());
+            subsequentSequence = ApplyWireHalfOperatorToSequence(subsequentSequence, operatorsToApply[massiveWiresOperator]);
         }
         
         finalDigitSequence = subsequentSequence;
@@ -537,9 +600,35 @@ public class BuildAModule : MonoBehaviour {
                     _return[i] = (int)Mathf.Pow(biggerDigits[i], smallerDigits[i]) % 10;
                     break;
             }
+        }
 
-            // Repeat the sequence!
-            _return[i + 5] = _return[i];
+
+        for (int i = 0; i < 5; i ++)
+        {
+            switch (massiveWiresRepeats)
+            {
+                case 0: // Digits are repeated in order
+                    _return[i + 5] = _return[i];
+                    break;
+                
+                case 1: // Digits are repeated in reverse order
+                    _return[9 - i] = _return[i];
+                    break;
+
+                case 2: // Digits are repeated in order, but using 9- that digit
+                    _return[i + 5] = 9 - _return[i];
+                    break;
+
+                case 3: // Digits are repeated in reverse order, but using 9- that digit
+                    _return[9 - i] = 9 - _return[i];
+                    break;
+
+                default:
+                    ModuleLog(true, "UNKNOWN MASSIVE WIRES REPEATS VALUE: '{0}'. SOLVING MODULE. PLEASE REPORT TO thunder725",
+                        massiveWiresRepeats);
+                    ModuleShouldSolve();
+                    return _return;
+            }
         }
 
         ModuleLog(true, "Resulting sequence is {0}", _return.Join(""));
@@ -638,6 +727,7 @@ public class BuildAModule : MonoBehaviour {
         }
 
         // Open the box
+        PlaySoundAndForget(BoxOpeningSounds.PickRandom());
         moduleAnimator.Play("PartyBoxOpening");
     }
 
@@ -675,26 +765,33 @@ public class BuildAModule : MonoBehaviour {
 
     IEnumerator WaitBeforeReopeningBox()
     {
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(.8f);
         OpenPartyBox(nextSelection);
     }
 
     void SelectedMechanismInPartyBox(int mechanismIndex)
     {
+        PlaySoundAndForget(MechanismSelectedSound);
         ModuleLog(true, "You picked {0}.", shownMechanisms[mechanismIndex].mechanismName);
 
         switch (nextSelection)
         {
             case EMechanism.Output:
                 selectedOutput = (BamOutput)shownMechanisms[mechanismIndex];
+                ClipboardStrikethroughs[0].SetActive(true);
+                PlaySoundAndForget(MechanismSelectedChimes[0]);
                 break;
 
             case EMechanism.Input:
                 selectedInput = (BamInput)shownMechanisms[mechanismIndex];
+                ClipboardStrikethroughs[1].SetActive(true);
+                PlaySoundAndForget(MechanismSelectedChimes[1]);
                 break;
 
             case EMechanism.Quirk:
                 selectedQuirk = (BamQuirk)shownMechanisms[mechanismIndex];
+                ClipboardStrikethroughs[2].SetActive(true);
+                PlaySoundAndForget(MechanismSelectedChimes[2]);
                 break;
         }
 
@@ -703,15 +800,19 @@ public class BuildAModule : MonoBehaviour {
 
     IEnumerator BringSelectedMechanismsUp()
     {
-        // Attach the selected objects as well as the box to the panel to simulate movement only on those
-        PartyBoxTransform.SetParent(MovablePanelTransform, true);
-        ClipboardTransform.SetParent(MovablePanelTransform, true);
+        // Wait for the box to properly close
+        yield return new WaitForSeconds(.5f);
+
+        // Attach the selected objects to the panel to simulate movement only on those
         selectedOutput.transform.SetParent(MovablePanelTransform, true);
         selectedInput.transform.SetParent(MovablePanelTransform, true);
         selectedQuirk.transform.SetParent(MovablePanelTransform, true);
 
+        PartyBoxTransform.localPosition = new Vector3(0.02f, 0f, 0.02f);
+
         // Bring the whole panel down
         moduleAnimator.Play("PanelMoveDown");
+        audioManager.PlayGameSoundAtTransform(KMSoundOverride.SoundEffect.WireSequenceMechanism, transform);
 
         yield return new WaitForSeconds(1.5f);
 
@@ -861,12 +962,24 @@ public class BuildAModule : MonoBehaviour {
     {
         ModuleLog(true, "Module Solved");
 
+        PlaySoundAndForget(ModuleSolved);
+
         selectedOutput.ReceiveModuleSolve();
         selectedInput.ReceiveModuleSolve();
         selectedQuirk.ReceiveModuleSolve();
 
         moduleSolved = true;
         thisModule.HandlePass();
+    }
+
+    public void PlaySoundAndForget(AudioClip soundToPlay)
+    {
+        audioManager.PlaySoundAtTransform(soundToPlay.name, transform);
+    }
+
+    public void PlayBigButtonSound()
+    {
+        PlaySoundAndForget(BigButtonSounds.PickRandom());
     }
 
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
@@ -887,28 +1000,31 @@ public class BuildAModule : MonoBehaviour {
     //    Twitch Plays
     // =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
 
+// Twitch Plays will happen at some point post-Secret Santa,
+// Because I'm under a time limit, and this will be a multi-week endeavor
+
 #pragma warning disable IDE0051 // Remove unused private members
-    private readonly string TwitchHelpMessage = @"“!{0} EE” ";
-
-    IEnumerator ProcessTwitchCommand(string command)
-    {
-        // Credit to Royal_Flu$h for this line 
-        var commandParts = command.ToLowerInvariant().Split(new[] { ' ', ',', ';', '-' }, StringSplitOptions.RemoveEmptyEntries).ToList();
-
-        if (commandParts.Count == 0)
-        { }
-
-        ModuleLog(false, "Received the command ''{0}''", command);
-
-        yield break;
-    }
-
-    IEnumerator TwitchHandleForcedSolve()
-    {
-        ModuleLog(true, "Received Twitch Plays Forced Solve");
-
-        yield return null;
-    }
+//    private readonly string TwitchHelpMessage = @"“!{0} EE” ";
+//
+//    IEnumerator ProcessTwitchCommand(string command)
+//    {
+//        // Credit to Royal_Flu$h for this line 
+//        var commandParts = command.ToLowerInvariant().Split(new[] { ' ', ',', ';', '-' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+//
+//        if (commandParts.Count == 0)
+//        { }
+//
+//        ModuleLog(false, "Received the command ''{0}''", command);
+//
+//        yield break;
+//    }
+//
+//    IEnumerator TwitchHandleForcedSolve()
+//    {
+//        ModuleLog(true, "Received Twitch Plays Forced Solve");
+//
+//        yield return null;
+//    }
 
 #pragma warning restore IDE0051 // Remove unused private members
 

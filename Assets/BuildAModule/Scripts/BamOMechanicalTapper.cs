@@ -8,6 +8,7 @@ public class BamOMechanicalTapper : BamOutput {
     [SerializeField] GameObject leftLeg, rightLeg, middleBar, resetButtonObject;
     [SerializeField] KMSelectable resetButtonSelectable;
     [SerializeField] Transform tapper;
+    [SerializeField] AudioClip tapSound;
 
 
     const float timeToGoDown = 0.05f;
@@ -62,6 +63,10 @@ public class BamOMechanicalTapper : BamOutput {
 
     bool RestartSequence()
     {
+        moduleScriptReference.PlayBigButtonSound();
+        StartButtonInteractionFeedback(resetButtonSelectable.transform, Axis.Y, 0.005f, 0.013f, 0.2f);
+        resetButtonSelectable.AddInteractionPunch(.5f);
+
         if (sequenceTransmissionCoroutine != null)
         {
             StopCoroutine(sequenceTransmissionCoroutine);
@@ -135,6 +140,7 @@ public class BamOMechanicalTapper : BamOutput {
         }
 
         // Idling at the bottom
+        PlaySoundAndForget(tapSound);
         timer = 0f;
         yield return new WaitForSeconds(timeIdleAtBottom);
 

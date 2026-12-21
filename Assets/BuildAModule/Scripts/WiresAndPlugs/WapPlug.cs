@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
 using UnityEngine;
 
 public class WapPlug : MonoBehaviour {
@@ -9,6 +8,7 @@ public class WapPlug : MonoBehaviour {
     public int value;
     public int plugIndex;
     [HideInInspector] public BamIWiresPlugs parentWiresAndPlugs;
+    [SerializeField] TextMesh text;
 
     public void HideSelf()
     {
@@ -39,5 +39,10 @@ public class WapPlug : MonoBehaviour {
     public void ShowPluggedWire()
     {
         wirePluggedInObject.SetActive(true);
+    }
+
+    public void UpdateText()
+    {
+        text.text = string.Format("{0}{1}", Mathf.Sign(value) == -1 ? "-" : "+", Mathf.Abs(value));
     }
 }

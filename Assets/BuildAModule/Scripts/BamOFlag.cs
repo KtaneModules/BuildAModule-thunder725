@@ -48,6 +48,7 @@ public class BamOFlag : BamOutput {
     [SerializeField] KMSelectable leftButtonSelectable, rightButtonSelectable;
     [SerializeField] MeshRenderer screenMeshRenderer;
     [SerializeField] Transform progressBarCube;
+    [SerializeField] AudioClip nextFlagSound, previousFlagSound;
     Material screenMeshMaterial;
 
     int currentlyShownFlagId;
@@ -115,9 +116,14 @@ public class BamOFlag : BamOutput {
     {
         // Visual and Sound feedback
         leftButtonSelectable.AddInteractionPunch(0.7f);
+        moduleScriptReference.audioManager.PlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
+
+        StartButtonInteractionFeedback(leftButtonSelectable.transform, Axis.Y, -0.003f, 0, .15f);
 
         if (currentlyShownFlagId != 0)
         {
+            PlaySoundAndForget(previousFlagSound);
+
             currentlyShownFlagId--;
             UpdateScreenFlag(CountriesToShow[currentlyShownFlagId]);
         }
@@ -129,9 +135,14 @@ public class BamOFlag : BamOutput {
     {
         // Visual and Sound feedback
         rightButtonSelectable.AddInteractionPunch(0.7f);
+        moduleScriptReference.audioManager.PlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
+
+        StartButtonInteractionFeedback(rightButtonSelectable.transform, Axis.Y, -0.003f, 0, .15f);
 
         if (currentlyShownFlagId != 9)
         {
+            PlaySoundAndForget(nextFlagSound);
+
             currentlyShownFlagId++;
             UpdateScreenFlag(CountriesToShow[currentlyShownFlagId]);
         }

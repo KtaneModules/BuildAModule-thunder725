@@ -1,8 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public class BamInput : BamMechanism
+﻿public class BamInput : BamMechanism
 {
     public override void HideSelf()
     {

@@ -1,4 +1,5 @@
-﻿using System;
+﻿#pragma warning disable IDE0044
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -96,6 +97,9 @@ public class BamILetteredKeys : BamInput {
     {
         // Visual and Sound feedback
         pressedKeySelectable.AddInteractionPunch(0.7f);
+
+        moduleScriptReference.audioManager.PlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, pressedKeySelectable.transform);
+        StartButtonInteractionFeedback(pressedKeySelectable.transform, Axis.Y, -0.002f, 0.003f, 0.25f);
 
         if (moduleScriptReference.moduleSolved)
         { return; }

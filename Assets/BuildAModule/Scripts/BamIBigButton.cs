@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿#pragma warning disable IDE0044
+using UnityEngine;
 
 public class BamIBigButton : BamInput {
 
@@ -38,7 +39,10 @@ public class BamIBigButton : BamInput {
     bool BigButtonGetsPressed()
     {
         // Visual and Sound feedback
-        bigButtonSelectable.AddInteractionPunch(0.7f);
+        bigButtonSelectable.AddInteractionPunch(1f);
+        moduleScriptReference.PlayBigButtonSound();
+
+        StartButtonInteractionFeedback(bigButtonSelectable.transform, Axis.Y, 0.005f, 0.013f, 0.2f);
 
         currentValue = (currentValue + 1) % 10;
         UpdateCounterText();
@@ -49,7 +53,10 @@ public class BamIBigButton : BamInput {
     bool SubmitButtonGetsPressed()
     {
         // Visual and Sound feedback
-        submitButtonSelectable.AddInteractionPunch(0.7f);
+        submitButtonSelectable.AddInteractionPunch(1f);
+        moduleScriptReference.PlayBigButtonSound();
+
+        StartButtonInteractionFeedback(submitButtonSelectable.transform, Axis.Y, 0.005f, 0.013f, 0.2f);
 
         if (moduleScriptReference.moduleSolved)
         { return false; }

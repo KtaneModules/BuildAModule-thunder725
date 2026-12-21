@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿#pragma warning disable IDE0044
+using System.Linq;
 using UnityEngine;
 
 public class BamOSegmentedDisplayInput : BamInput {
@@ -8,6 +9,7 @@ public class BamOSegmentedDisplayInput : BamInput {
     [SerializeField] KMSelectable[] segmentsSelectables;
     [SerializeField] Material segmentOnMaterial, segmentOffMaterial;
     [SerializeField] KMSelectable submitButtonSelectable;
+    [SerializeField] AudioClip[] displayPressSounds;
 
 
     bool[] currentSegmentState;
@@ -59,8 +61,8 @@ public class BamOSegmentedDisplayInput : BamInput {
     void PressedSegment(int segmentIndex)
     {
         // Visual and Sound feedback
-        segmentsSelectables[segmentIndex].AddInteractionPunch(0.7f);
-
+        segmentsSelectables[segmentIndex].AddInteractionPunch(0.2f);
+        PlaySoundAndForget(displayPressSounds.PickRandom());
 
         // We always accept this edit, even after module solved
 
@@ -74,7 +76,10 @@ public class BamOSegmentedDisplayInput : BamInput {
     bool PressedSubmitButton()
     {
         // Visual and Sound feedback
-        submitButtonSelectable.AddInteractionPunch(0.2f);
+        submitButtonSelectable.AddInteractionPunch(0.7f);
+
+        StartButtonInteractionFeedback(submitButtonSelectable.transform, Axis.Y, 0.005f, 0.0116f, 0.25f);
+        moduleScriptReference.PlayBigButtonSound();
 
         if (moduleScriptReference.moduleSolved)
         { return false; }

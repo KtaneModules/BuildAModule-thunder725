@@ -5,9 +5,9 @@ using UnityEngine;
 public class BamOCoordinateField : BamOutput {
     enum Format { SquareBracket, Coordinate, AngledBrckets, Comma, Parentheses, DashedCoordinate, Quotes, ForwardSlash, SquareBracketCount, Ordinal, Hashtag, Chinese };
     [SerializeField] KMSelectable LeftArrow, RightArrow;
-    [SerializeField] GameObject screenObject;
     [SerializeField] TextMesh screenText;
     [SerializeField] Transform progressBarCube;
+    [SerializeField] AudioClip nextCoordinate, previousCoordinate;
 
     char[] letters = new char[3] { 'A', 'B', 'C' };
     string[] ordinals = new string[9] { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"};
@@ -184,9 +184,14 @@ public class BamOCoordinateField : BamOutput {
     {
         // Visual and Sound feedback
         LeftArrow.AddInteractionPunch(0.7f);
+        moduleScriptReference.audioManager.PlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
+
+        StartButtonInteractionFeedback(LeftArrow.transform, Axis.Y, -0.003f, 0, .15f);
 
         if (currentShownCoordinateId != 0)
         {
+            PlaySoundAndForget(previousCoordinate);
+
             currentShownCoordinateId--;
             UpdateCoordinateScreen(coordinatesToShow[currentShownCoordinateId]);
         }
@@ -198,9 +203,14 @@ public class BamOCoordinateField : BamOutput {
     {
         // Visual and Sound feedback
         RightArrow.AddInteractionPunch(0.7f);
+        moduleScriptReference.audioManager.PlayGameSoundAtTransform(KMSoundOverride.SoundEffect.ButtonPress, transform);
+
+        StartButtonInteractionFeedback(RightArrow.transform, Axis.Y, -0.003f, 0, .15f);
 
         if (currentShownCoordinateId != 9)
         {
+            PlaySoundAndForget(nextCoordinate);
+
             currentShownCoordinateId++;
             UpdateCoordinateScreen(coordinatesToShow[currentShownCoordinateId]);
         }

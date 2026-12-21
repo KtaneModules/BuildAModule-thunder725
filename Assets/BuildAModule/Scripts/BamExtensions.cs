@@ -1,8 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-
-public static class BamExtensions  {
+﻿public static class BamExtensions  {
 
 
     // Helper Data that can be used
@@ -22,7 +18,7 @@ public static class BamExtensions  {
     public static int DigitalRoot(int number)
 	{
 		number -= 1;
-		number = number % 9;
+		number %= 9;
 		return number + 1;
 	}
 

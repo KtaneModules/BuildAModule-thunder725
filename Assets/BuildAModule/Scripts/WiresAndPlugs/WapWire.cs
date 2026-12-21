@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
 using UnityEngine;
 
 public class WapWire : MonoBehaviour {

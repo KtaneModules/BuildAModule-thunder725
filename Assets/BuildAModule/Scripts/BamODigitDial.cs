@@ -1,4 +1,5 @@
-﻿using System;
+﻿#pragma warning disable IDE0044
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,10 +15,14 @@ public class BamODigitDial : BamOutput
     int[] newDigitOrder;
     List<int> digitSequence;
     const float angleBetweenDigits = 36f;
-    const float needleRotationSpeed = 200f;
+    const float needleRotationSpeed = 175f;
 
     int nextShownDigitIndex;
     float nextTargetAngle;
+    /// <summary>
+    /// To prevent Unity-Based "angle is -170 and not 190" shenanigans, control the angle 0-360 ourselves
+    /// </summary>
+    float currentAngle;
     float rotationDirection;
     int fullRotationsLeft;
     /// <summary> Used in the case where we must do a full rotation to come back: ignore the target angle until we leave it again! </summary>
@@ -43,7 +48,9 @@ public class BamODigitDial : BamOutput
         MechanismLog(true, "Digits on the Dial will be shown in the order {0}, starting at the top going clockwise.", newDigitOrder.Join());
 
         // Add the to-be-ignored digits
-        GenerateDigitSequence();
+        // GenerateDigitSequence();
+        digitSequence = moduleScriptReference.startingDigitSequence.ToList();
+
 
         // Start the rotation!!
         StartCoroutine(RotateNeedleForever());
@@ -113,12 +120,13 @@ public class BamODigitDial : BamOutput
         nextShownDigitIndex = 0;
         nextTargetAngle = Array.IndexOf(newDigitOrder, digitSequence[nextShownDigitIndex]) * angleBetweenDigits;
         fullRotationsLeft = 1; // Make a really quick defuser able to catch the first output
-        ignoreCurrentRotation = true; 
+        ignoreCurrentRotation = true;
+        currentAngle = 0;
 
         while (true)
         {
             // Within the target threshold!
-            if (Mathf.Abs(needle.localEulerAngles.y - nextTargetAngle) < 2.5f)
+            if (Mathf.Abs(currentAngle - nextTargetAngle) < 2.5f)
             {
                 if (ignoreCurrentRotation)
                 {
@@ -144,7 +152,7 @@ public class BamODigitDial : BamOutput
                 {
                     nextShownDigitIndex = 0;
                     ignoreCurrentRotation = true;
-                    fullRotationsLeft = 2;
+                    fullRotationsLeft = 3;
                 }
 
                 // Determine the next Target Angle!
@@ -157,7 +165,9 @@ public class BamODigitDial : BamOutput
             }
 
         JustMove:
-            needle.localEulerAngles += Vector3.up * needleRotationSpeed * Time.deltaTime * rotationDirection;
+            // (+360)%360 to handle cases where it goes negative, as well as those where it goes above 360
+            currentAngle = (currentAngle + needleRotationSpeed * Time.deltaTime * rotationDirection + 360) % 360;
+            needle.localEulerAngles = Vector3.up * currentAngle;
 
             yield return new WaitForEndOfFrame();
         }

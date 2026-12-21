@@ -1,8 +1,8 @@
-﻿using System;
+﻿#pragma warning disable IDE0044
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class BamIWiresPlugs : BamInput {
 
@@ -11,6 +11,8 @@ public class BamIWiresPlugs : BamInput {
     [SerializeField] GameObject sumCounterBackground, submitButtonObject;
     [SerializeField] TextMesh sumCounterText;
     [SerializeField] KMSelectable submitButtonSelectable;
+    [SerializeField] TextMesh[] plugTexts;
+    int[] plugValues;
 
     /// <summary> For the 3 wires, tells to which plug INDEX they are connected </summary>
     int[] wireConnectionIndices;
@@ -49,6 +51,18 @@ public class BamIWiresPlugs : BamInput {
         MechanismLog(true, "Initialization Complete");
         return selectables.ToArray();
     }
+
+    public override void RuleSeedGotSelected()
+    {
+        plugValues = moduleScriptReference.wiresAndPlugsValues;
+
+        for (int i = 0; i < 6; i ++)
+        {
+            plugs[i].value = plugValues[i];
+            plugs[i].UpdateText();
+        }
+    }
+
 
     public override void HideSelf()
     {

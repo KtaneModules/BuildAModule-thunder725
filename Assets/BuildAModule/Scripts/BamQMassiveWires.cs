@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿#pragma warning disable IDE0044
+using UnityEngine;
 
 public class BamQMassiveWires : BamQuirk {
 

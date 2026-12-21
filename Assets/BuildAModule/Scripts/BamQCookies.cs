@@ -40,7 +40,7 @@ public class BamQCookies : BamQuirk {
 
     bool EatCookie()
     {
-        selectable.AddInteractionPunch(0.5f);
+        selectable.AddInteractionPunch(1f);
 
         if (CookieHasBeenEaten == false)
         {

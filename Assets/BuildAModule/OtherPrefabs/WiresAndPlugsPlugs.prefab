@@ -406,6 +406,7 @@ MonoBehaviour:
   value: 0
   plugIndex: 0
   parentWiresAndPlugs: {fileID: 0}
+  text: {fileID: 102666087450727506}
 --- !u!135 &135469804750577012
 SphereCollider:
   m_ObjectHideFlags: 1
