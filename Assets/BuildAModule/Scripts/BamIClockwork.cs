@@ -7,6 +7,8 @@ public class BamIClockwork : BamInput {
     [SerializeField] GameObject TowerObject, buttonObject, TopDiscButtonObject, MiddleDiscButtonObject, BottomDiscButtonObject;
     [SerializeField] KMSelectable submitButtonSelectable, TopDisc, MiddleDisc, BottomDisc, TopDiscButtonSelectable, MiddleDiscButtonSelectable, BottomDiscButtonSelectable;
     [SerializeField] TextMesh[] digitTextMeshes;
+    [SerializeField] AudioClip discRotationSound;
+    KMAudio.KMAudioRef[] discRotationRefs;
 
     float[] DiscTargetAngles;
     Coroutine[] DiscRotationCoroutines;
@@ -38,12 +40,19 @@ public class BamIClockwork : BamInput {
         MiddleDisc.OnInteract += delegate() { DiscGotPressed(1); return false; };
         BottomDisc.OnInteract += delegate() { DiscGotPressed(2);  return false; };
         submitButtonSelectable.OnInteract += SubmitDigit;
-        TopDiscButtonSelectable.OnInteract += delegate () { DiscGotPressed(0); return false; };
-        MiddleDiscButtonSelectable.OnInteract += delegate () { DiscGotPressed(1); return false; };
-        BottomDiscButtonSelectable.OnInteract += delegate () { DiscGotPressed(2); return false; };
+        TopDiscButtonSelectable.OnInteract += delegate () { DiscGotPressed(0);
+            StartButtonInteractionFeedback(TopDiscButtonSelectable.transform, Axis.Y, 0.003f, 0.013f, 0.2f);
+            moduleScriptReference.PlayBigButtonSound(); return false; };
+        MiddleDiscButtonSelectable.OnInteract += delegate () { DiscGotPressed(1);
+            StartButtonInteractionFeedback(MiddleDiscButtonSelectable.transform, Axis.Y, 0.003f, 0.013f, 0.2f);
+            moduleScriptReference.PlayBigButtonSound(); return false; };
+        BottomDiscButtonSelectable.OnInteract += delegate () { DiscGotPressed(2);
+            StartButtonInteractionFeedback(BottomDiscButtonSelectable.transform, Axis.Y, 0.003f, 0.013f, 0.2f);
+            moduleScriptReference.PlayBigButtonSound(); return false; };
 
         DiscTargetAngles = new float[3];
         DiscRotationCoroutines = new Coroutine[3];
+        discRotationRefs = new KMAudio.KMAudioRef[3];
 
         return new KMSelectable[7] { TopDisc, MiddleDisc, BottomDisc, submitButtonSelectable,
             TopDiscButtonSelectable, MiddleDiscButtonSelectable, BottomDiscButtonSelectable };
@@ -52,11 +61,16 @@ public class BamIClockwork : BamInput {
     void DiscGotPressed(int discIndex)
     {
         // Update the target angle, this is separate from the animation because we love cashing!
-        DiscTargetAngles[discIndex] += (discIndex == 0 ? 180f : discIndex == 1 ? 120f : 72f);
+        DiscTargetAngles[discIndex] += discIndex == 0 ? 180f : discIndex == 1 ? 120f : 72f;
 
         if (DiscRotationCoroutines[discIndex] != null)
         {
             StopCoroutine(DiscRotationCoroutines[discIndex]);
+        }
+        else
+        {
+            // If the rotation is *started*, start playing the sound
+            discRotationRefs[discIndex] = moduleScriptReference.audioManager.PlaySoundAtTransformWithRef(discRotationSound.name, transform);
         }
 
         DiscRotationCoroutines[discIndex] = StartCoroutine(RotateSingleDisc(discIndex));
@@ -80,6 +94,11 @@ public class BamIClockwork : BamInput {
         // At the very end, mod every angle by 360 because that's hell otherwise
         DiscTargetAngles[discIndex] = DiscTargetAngles[discIndex] % 360;
         discToRotate.localEulerAngles = Vector3.up * DiscTargetAngles[discIndex];
+
+        DiscRotationCoroutines[discIndex] = null;
+
+        discRotationRefs[discIndex].StopSound();
+        discRotationRefs[discIndex] = null;
     }
 
     public override void RuleSeedGotSelected()
@@ -110,6 +129,9 @@ public class BamIClockwork : BamInput {
                 However those are for Rule Seed 1
                 They can be shuffled around, but the digit can be used as a direct index
         */
+
+        StartButtonInteractionFeedback(submitButtonSelectable.transform, Axis.Y, 0.003f, 0.013f, 0.2f);
+        moduleScriptReference.PlayBigButtonSound();
 
 
         if (DiscTargetAngles[0] == 0)

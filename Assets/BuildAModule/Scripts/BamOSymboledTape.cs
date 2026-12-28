@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿#pragma warning disable IDE0044
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;

@@ -259,7 +259,7 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
---- !u!1001 &1837259466
+--- !u!1001 &1824131739
 Prefab:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -298,20 +298,6 @@ Prefab:
       propertyPath: m_RootOrder
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 114389693102844414, guid: 0971ecf01010a1444898e1567535095e,
-        type: 2}
-      propertyPath: nextCoordinate
-      value: 
-      objectReference: {fileID: 8300000, guid: 28c233423c617164692f8f1af5055e07, type: 3}
-    - target: {fileID: 114389693102844414, guid: 0971ecf01010a1444898e1567535095e,
-        type: 2}
-      propertyPath: previousCoordinate
-      value: 
-      objectReference: {fileID: 8300000, guid: f7bc4d03b05d63c4991f004324809eb9, type: 3}
-    - target: {fileID: 1417776019868878, guid: 0971ecf01010a1444898e1567535095e, type: 2}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: 0971ecf01010a1444898e1567535095e, type: 2}
   m_IsPrefabParent: 0
@@ -325,7 +311,7 @@ Prefab:
     - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
         type: 2}
       propertyPath: AudioClips.Array.size
-      value: 19
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 439642, guid: 8814ea52310d2614a9feda02ec355ae4, type: 2}
       propertyPath: m_LocalPosition.x
@@ -361,99 +347,9 @@ Prefab:
       objectReference: {fileID: 0}
     - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
         type: 2}
-      propertyPath: AudioClips.Array.data[0]
+      propertyPath: AudioClips.Array.data[41]
       value: 
-      objectReference: {fileID: 8300000, guid: 3d7cd058b7ac38844857300c81fa3a51, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[1]
-      value: 
-      objectReference: {fileID: 8300000, guid: 38652bbfc75525b45b893d2fd573ae21, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[2]
-      value: 
-      objectReference: {fileID: 8300000, guid: 6323d1f7c07c9b1489d129c92f963503, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[3]
-      value: 
-      objectReference: {fileID: 8300000, guid: bb6f297d843d65f42ac3f4ae9e503709, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[4]
-      value: 
-      objectReference: {fileID: 8300000, guid: d06fe193f7a03584b9d0b6b44e164b4e, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[5]
-      value: 
-      objectReference: {fileID: 8300000, guid: de5bf9972f45f6340aa3c7a873c88b25, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[6]
-      value: 
-      objectReference: {fileID: 8300000, guid: 3bc5374ad6cb85d4292022c1b46c388d, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[7]
-      value: 
-      objectReference: {fileID: 8300000, guid: 250bb7d1844b38e42b307227ad8461a5, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[8]
-      value: 
-      objectReference: {fileID: 8300000, guid: a63d962e7bbdb4140bb35c47569f3a3e, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[9]
-      value: 
-      objectReference: {fileID: 8300000, guid: b3f812781fac9cb40aca6e0dca7b9858, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[10]
-      value: 
-      objectReference: {fileID: 8300000, guid: 264cceb9ee4c4f641aa3bd81168a1638, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[11]
-      value: 
-      objectReference: {fileID: 8300000, guid: 0d96a77aa07cf8d44b49e0157ffa7ed9, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[12]
-      value: 
-      objectReference: {fileID: 8300000, guid: c685465b652351143a7bd9972feb5030, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[13]
-      value: 
-      objectReference: {fileID: 8300000, guid: e7fa5e1f941c33045b86428db3e41479, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[14]
-      value: 
-      objectReference: {fileID: 8300000, guid: 0cc555b411a520240a0ed757bedbcd97, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[15]
-      value: 
-      objectReference: {fileID: 8300000, guid: f7bc4d03b05d63c4991f004324809eb9, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[16]
-      value: 
-      objectReference: {fileID: 8300000, guid: 28c233423c617164692f8f1af5055e07, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[17]
-      value: 
-      objectReference: {fileID: 8300000, guid: 93c6e9af59485ef44920685caa06f728, type: 3}
-    - target: {fileID: 114848120511536268, guid: 8814ea52310d2614a9feda02ec355ae4,
-        type: 2}
-      propertyPath: AudioClips.Array.data[18]
-      value: 
-      objectReference: {fileID: 8300000, guid: 807535ec683c3524baaf559adc6b24c2, type: 3}
+      objectReference: {fileID: 8300000, guid: f99ca7516cac8874aa30a05a7e87f5df, type: 3}
     m_RemovedComponents: []
   m_ParentPrefab: {fileID: 100100000, guid: 8814ea52310d2614a9feda02ec355ae4, type: 2}
   m_IsPrefabParent: 0

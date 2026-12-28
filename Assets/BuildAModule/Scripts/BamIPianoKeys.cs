@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BamIPianoKeys : BamInput {
@@ -7,6 +9,7 @@ public class BamIPianoKeys : BamInput {
     [SerializeField] KMSelectable[] keys;
     [SerializeField] MeshRenderer[] keyLights;
     [SerializeField] GameObject pianoCasing;
+    [SerializeField] AudioClip[] keyPressedSounds;
 
     readonly string[] keyNames = new string[12] { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 
@@ -58,6 +61,9 @@ public class BamIPianoKeys : BamInput {
     {
         // Visual and sound feedback
         pressedKeySelectable.AddInteractionPunch(0.5f);
+
+        StartKeyInteractionFeedback(pressedKeySelectable.transform);
+        PlaySoundAndForget(keyPressedSounds[pressedKeyIndex]);
 
         if (moduleScriptReference.moduleSolved)
         { return; }
@@ -151,5 +157,37 @@ public class BamIPianoKeys : BamInput {
         {
             keyLights[i].material = i == currentLitKeyIndex ? litLightMaterial : unlitLightMaterial;
         }
+    }
+
+
+
+    // Variant of the button interaction with the Angles of the keys, since they rotate but don't move
+    Dictionary<Transform, Coroutine> keyMovementDictionary = new Dictionary<Transform, Coroutine>();
+    void StartKeyInteractionFeedback(Transform button)
+	{
+        // Avoid Coroutine Overlapping
+        if (keyMovementDictionary.ContainsKey(button))
+		{
+            StopCoroutine(keyMovementDictionary[button]);
+        }
+		keyMovementDictionary[button] = StartCoroutine(KeyInteractionCoroutine(button));       
+    }
+
+	IEnumerator KeyInteractionCoroutine(Transform button)
+	{
+        Vector3 _downmostPosition = new Vector3(2, 180, 0);
+        Vector3 _upmostPosition = Vector3.up * 180;
+
+        const float duration = 0.2f;
+
+        float timer = 0;
+		while (timer < duration)
+		{
+            timer += Time.deltaTime;
+            button.localEulerAngles = Vector3.Lerp(_downmostPosition, _upmostPosition, Mathf.InverseLerp(0, duration, timer));
+            yield return new WaitForEndOfFrame();
+        }
+
+        button.localEulerAngles = _upmostPosition;
     }
 }

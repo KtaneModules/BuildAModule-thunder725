@@ -1,5 +1,5 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
+using System.Collections;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -7,11 +7,16 @@ public class BamQFishingRod : BamQuirk {
 
     [SerializeField] GameObject fishingRod, exclamationPoint;
     [SerializeField] Animator fishingRodAimator;
+    [SerializeField] AudioClip bitingSound, caughtSound;
 
     [SerializeField] KMSelectable fishingRodSelectable;
 
+
+    KMAudio.KMAudioRef bitingSoundRef;
     const float timeToCatchFish = 20f;
     Coroutine fishSpawnedCoroutine;
+    bool fishIsBiting;
+
 
 
     public override void HideSelf()
@@ -35,6 +40,8 @@ public class BamQFishingRod : BamQuirk {
 
     IEnumerator WaitForNextFish()
     {
+
+        fishIsBiting = false;
         fishingRodAimator.Play("Idle");
         exclamationPoint.SetActive(false);
 
@@ -46,6 +53,7 @@ public class BamQFishingRod : BamQuirk {
         if (moduleScriptReference.moduleSolved == true)
         {
             MechanismLog(false, "Module has been solved, this fish and all future fishes have been cancelled.");
+            fishIsBiting = false;
             yield break;
         }
 
@@ -58,16 +66,41 @@ public class BamQFishingRod : BamQuirk {
         exclamationPoint.SetActive(true);
         MechanismLog(true, "Fish spawned, you have {0} seconds to catch the fish.", timeToCatchFish);
 
+        fishIsBiting = true;
+        bitingSoundRef = moduleScriptReference.audioManager.PlaySoundAtTransformWithRef(bitingSound.name, transform);
+
         yield return new WaitForSeconds(timeToCatchFish);
 
         MechanismLog(true, "You failed to catch a fish. Sending Strike!");
         moduleScriptReference.ModuleShouldStrike();
+
+        // No special sound, it'll get cut off by the strike sound either way ^^"
+        PlaySoundAndForget(caughtSound);
+        bitingSoundRef.StopSound();
+
+        // Cancel the current fish
+        if (fishSpawnedCoroutine != null)
+        {
+            StopCoroutine(fishSpawnedCoroutine);
+            fishSpawnedCoroutine = null;
+        }
+
+        // Restart next Fish!
+        StartCoroutine(WaitForNextFish());
     }
 
     bool PressedFishingRod()
     {
+        if (fishIsBiting == false)
+        {
+            return false;
+        }
+
         // Visual and sound feedback
         fishingRodSelectable.AddInteractionPunch(0.5f);
+
+        PlaySoundAndForget(caughtSound);
+        bitingSoundRef.StopSound();
 
         // Cancel the current fish
         if (fishSpawnedCoroutine != null)

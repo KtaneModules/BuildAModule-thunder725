@@ -1,11 +1,15 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿#pragma warning disable IDE0044
+using System.Collections;
 using UnityEngine;
 
 public class BamQTimer : BamQuirk {
 
     [SerializeField] GameObject timerMeshes;
     [SerializeField] TextMesh timerText;
+    [SerializeField] AudioClip lowTimeRemainingClip;
+
+    const float lowTimeAlert = 30f;
+    bool lowTimeHasBeenChimed;
 
     float currentTime;
     Coroutine timerCoroutine;
@@ -24,6 +28,8 @@ public class BamQTimer : BamQuirk {
         currentTime = 180f;
 
         timerCoroutine = StartCoroutine(Timer());
+
+        lowTimeHasBeenChimed = false;
 
         MechanismLog(true, "Initialization Complete - You have {0} seconds to solve the module.", Mathf.FloorToInt(currentTime));
         return new KMSelectable[0];
@@ -52,6 +58,13 @@ public class BamQTimer : BamQuirk {
         while (currentTime > 0)
         {
             currentTime = Mathf.Max(currentTime - Time.deltaTime, 0);
+
+            if (lowTimeHasBeenChimed == false && currentTime <= lowTimeAlert)
+            {
+                MechanismLog(true, "Time is below the {0} seconds mark. Playing low time alert.", lowTimeAlert);
+                lowTimeHasBeenChimed = true;
+                PlaySoundAndForget(lowTimeRemainingClip);
+            }
 
             if (currentTime <= 0)
             {

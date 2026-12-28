@@ -183,7 +183,7 @@ MeshRenderer:
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
   m_Materials:
-  - {fileID: 2100000, guid: aafb94816ee883e49b188399a1465e79, type: 2}
+  - {fileID: 2100000, guid: 1551a24027d41cf47ae53c905aecc044, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -217,7 +217,7 @@ MeshRenderer:
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
   m_Materials:
-  - {fileID: 2100000, guid: c9891685c43354341a81312080d223e7, type: 2}
+  - {fileID: 2100000, guid: aafb94816ee883e49b188399a1465e79, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

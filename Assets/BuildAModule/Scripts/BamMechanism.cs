@@ -11,9 +11,9 @@ public abstract class BamMechanism : MonoBehaviour
     public EMechanism mechanismType;
 
     /// <summary>
-    /// All Mechanisms have a miniature version shown in the Party Box. This is the Prefab that is spawned in their place
+    /// All Mechanisms have a custom drawing shown in the Party Box. This is the icon that is spawned in their place
     /// </summary>
-    public GameObject partyBoxPrefab;
+    public Texture2D partyBoxIcon;
 
 	/// <summary>
     /// Dictionary to store the Button Pressed Coroutines, to avoid overlapping

@@ -45,7 +45,7 @@ public class BamODigitDial : BamOutput
         // Shuffle and show digits
         newDigitOrder = new int[10] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }.Shuffle();
         for (int i = 0; i < 10; i++) { digitTexts[i].text = newDigitOrder[i].ToString(); }
-        MechanismLog(true, "Digits on the Dial will be shown in the order {0}, starting at the top going clockwise.", newDigitOrder.Join());
+        MechanismLog(false, "Digits on the Dial will be shown in the order {0}, starting at the top going clockwise.", newDigitOrder.Join());
 
         // Add the to-be-ignored digits
         // GenerateDigitSequence();

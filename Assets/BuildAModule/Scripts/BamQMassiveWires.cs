@@ -1,4 +1,5 @@
 ﻿#pragma warning disable IDE0044
+using System.Collections.Generic;
 using UnityEngine;
 
 public class BamQMassiveWires : BamQuirk {
@@ -6,6 +7,8 @@ public class BamQMassiveWires : BamQuirk {
     [SerializeField] GameObject objectToHide;
     [SerializeField] MeshRenderer[] allWires;
     [SerializeField] Material[] possibleWireMaterials;
+
+    
 
     public override void HideSelf()
     {
@@ -16,9 +19,16 @@ public class BamQMassiveWires : BamQuirk {
     {
         objectToHide.SetActive(true);
 
-        foreach (MeshRenderer r in allWires)
+        List<Material> _varietyMaterials = new List<Material>();
+        for (int i = 0; i < 1 + allWires.Length / possibleWireMaterials.Length; i++)
         {
-            r.material = possibleWireMaterials.PickRandom();
+            _varietyMaterials.AddRange(possibleWireMaterials);
+        }
+        _varietyMaterials.Shuffle();
+
+        for (int i = 0; i < allWires.Length; i ++)
+        {
+            allWires[i].material = _varietyMaterials[i];
         }
 
         moduleScriptReference.massiveWiresPresent = true;

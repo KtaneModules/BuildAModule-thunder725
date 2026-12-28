@@ -53,8 +53,8 @@ public class BuildAModule : MonoBehaviour {
 
 
     // Party Box
-    [SerializeField] Transform[] partyBoxMechanismSpawnPoints;
-    GameObject[] partyBoxSpawnedPrefabs;
+    [SerializeField] MeshRenderer[] partyBoxMechanismIconRenderers;
+    Material[] partyBoxIconMaterials;
     [SerializeField] KMSelectable[] partyBoxMechanismSelectables;
     [SerializeField] GameObject partyBoxWholeSelectableBlocker;
     BamMechanism[] shownMechanisms;
@@ -82,30 +82,30 @@ public class BuildAModule : MonoBehaviour {
     BamQuirk selectedQuirk;
 
     /// <summary> Strikes insta-kill the bomb </summary>
-    public bool blackHoleBombPresent;
+    [HideInInspector] public bool blackHoleBombPresent;
     /// <summary>
     /// Final pass of number crunching before the end
     /// </summary>
-    public bool massiveWiresPresent;
+    [HideInInspector] public bool massiveWiresPresent;
 
     /// <summary>
     /// Inverted Pyramid inverts the operators and submission
     /// </summary>
-    public bool invertedPyramidPresent;
+    [HideInInspector] public bool invertedPyramidPresent;
     /// <summary>
     /// 20 Resistors Welded Together present, meaning digits must become unique
     /// </summary>
-    public bool resistorsPresent;
+    [HideInInspector] public bool resistorsPresent;
 
     /// <summary>
     /// Clockwork Tower's digits, in the exact spot of 0123456789 in Rule Seed 1
     /// </summary>
-    public int[] clockworkTowerDigit;
+    [HideInInspector] public int[] clockworkTowerDigit;
 
     /// <summary> The table of the Symboled Tape, as it can get Rule Seeded it's managed here </summary>
-    public int[] symboledTapeTable;
+    [HideInInspector] public int[] symboledTapeTable;
     /// <summary> The table for the Lights Out, as it can get Rule Seeded it's managed here </summary>
-    public int[] lightsOutTable;
+    [HideInInspector] public int[] lightsOutTable;
     readonly int[][] possibleLightsOut = new int[10][]
     {
         new int[16]{ 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0 },
@@ -123,9 +123,9 @@ public class BuildAModule : MonoBehaviour {
     /// <summary>
     /// Table for the Tap Code Tapper, with the 9th item being 4 taps in a row
     /// </summary>
-    public int[] tapCodeTable;
+    [HideInInspector] public int[] tapCodeTable;
 
-    public int[] wiresAndPlugsValues;
+    [HideInInspector] public int[] wiresAndPlugsValues;
     readonly int[][] possibleWireAndPlugsValues = new int[5][]
     {
         new int[6]{+1, +2, +3, +5, -1, -4},
@@ -140,7 +140,7 @@ public class BuildAModule : MonoBehaviour {
     int massiveWiresRepeats;
 
     // Parity Timer
-    public int selectedParityTimerValue;
+    [HideInInspector] public int selectedParityTimerValue;
 
 
 
@@ -193,11 +193,15 @@ public class BuildAModule : MonoBehaviour {
         // Prepare the "On Activate" for when lights turn on
         thisModule.OnActivate += OnActivate;
 
+        partyBoxIconMaterials = new Material[3];
+
         // Register party box interactables
         for (int i = 0; i < 3; i++)
         {
             int u = i;
             partyBoxMechanismSelectables[u].OnInteract += delegate () { SelectedMechanismInPartyBox(u); return false; };
+            partyBoxIconMaterials[i] = Instantiate(partyBoxMechanismIconRenderers[i].material);
+            partyBoxMechanismIconRenderers[i].material = partyBoxIconMaterials[i];
         }
         moduleSelectable.UpdateChildrenProperly();
     }
@@ -221,8 +225,6 @@ public class BuildAModule : MonoBehaviour {
     // On Activate is called when the lights turn on, which is perfect for opening the box!
     void OnActivate()
     {
-        partyBoxSpawnedPrefabs = new GameObject[3];
-
         // Open the Party Box for Outputs
         nextSelection = EMechanism.Output;
         OpenPartyBox(nextSelection);
@@ -268,6 +270,9 @@ public class BuildAModule : MonoBehaviour {
 
             // Tap Code
             tapCodeTable = new int[10] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 };
+
+            // Wires and Plugs
+            wiresAndPlugsValues = new int[6] { 1, 3, -1, 5, -4, 2 };
 
             // A Massive Amount of Wires
             massiveWiresOperator = 0;
@@ -723,7 +728,8 @@ public class BuildAModule : MonoBehaviour {
         // Show them inside of the box
         for (int i = 0; i < 3; i ++)
         {
-            partyBoxSpawnedPrefabs[i] = Instantiate(shownMechanisms[i].partyBoxPrefab, partyBoxMechanismSpawnPoints[i]);
+            partyBoxMechanismIconRenderers[i].gameObject.SetActive(true);
+            partyBoxIconMaterials[i].SetTexture("_MainTex", shownMechanisms[i].partyBoxIcon);
         }
 
         // Open the box
@@ -736,10 +742,10 @@ public class BuildAModule : MonoBehaviour {
         // Re-enable the hitbox that blocks all selectables
         partyBoxWholeSelectableBlocker.SetActive(true);
 
-        // Destroy the prefabs
+        // Hide the textures
         for (int i = 0; i < 3; i++)
         {
-            Destroy(partyBoxSpawnedPrefabs[i]);
+            partyBoxMechanismIconRenderers[i].gameObject.SetActive(false);
         }
 
         // Close the box
@@ -871,7 +877,7 @@ public class BuildAModule : MonoBehaviour {
         nextExpectedDigitIndex++;
         if (nextExpectedDigitIndex == 10)
         {
-            ModuleLog(true, "You submitted a {0}, which is valid. That was all! Module Solved!!", digit);
+            ModuleLog(true, "You submitted a {0}, which is valid. That was all!", digit);
             ModuleShouldSolve();
             return true;
         }
@@ -960,7 +966,7 @@ public class BuildAModule : MonoBehaviour {
 
     void ModuleShouldSolve()
     {
-        ModuleLog(true, "Module Solved");
+        ModuleLog(true, "Module Solved!");
 
         PlaySoundAndForget(ModuleSolved);
 

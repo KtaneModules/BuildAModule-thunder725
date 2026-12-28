@@ -141,6 +141,7 @@ public class BamOMechanicalTapper : BamOutput {
 
         // Idling at the bottom
         PlaySoundAndForget(tapSound);
+        resetButtonSelectable.AddInteractionPunch(0.05f);
         timer = 0f;
         yield return new WaitForSeconds(timeIdleAtBottom);
 

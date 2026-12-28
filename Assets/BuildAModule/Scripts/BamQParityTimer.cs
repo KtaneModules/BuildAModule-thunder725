@@ -7,6 +7,14 @@ using UnityEngine;
 public class BamQParityTimer : BamQuirk {
 
     [SerializeField] GameObject timerMesh;
+    [SerializeField] MeshRenderer[] sphereMeshes;
+    [SerializeField] TextMesh text;
+    [SerializeField] MeshRenderer planeMesh;
+    [SerializeField] Material[] sphereMaterials;
+    [SerializeField] Material planeOddMaterial, planeEvenMaterial;
+    [SerializeField] Color textOddColor, textEvenColor;
+
+    int lastTimerValue;
 
     int parityCheckType;
     int digitToCompareAgainst;
@@ -14,13 +22,42 @@ public class BamQParityTimer : BamQuirk {
     public override void HideSelf()
     {
         timerMesh.SetActive(false);
+        text.gameObject.SetActive(false);
     }
 
     public override KMSelectable[] InitializeMechanism()
     {
         timerMesh.SetActive(true);
+        text.gameObject.SetActive(true);
 
         return new KMSelectable[0];
+    }
+
+    void Update()
+    {
+        int currentSecond = (int)moduleScriptReference.bombInfo.GetTime();
+        if (lastTimerValue != currentSecond)
+        {
+            lastTimerValue = currentSecond;
+
+            bool isEven = lastTimerValue % 2 == 0;
+            if (isEven)
+            {
+                planeMesh.material = planeEvenMaterial;
+                text.color = textEvenColor;
+                text.text = "EVEN";
+            }
+            else
+            {
+                planeMesh.material = planeOddMaterial;
+                text.color = textOddColor;
+                text.text = "ODD";
+            }
+
+            sphereMeshes[0].material = sphereMaterials.PickRandom();
+            sphereMeshes[1].material = sphereMaterials.PickRandom();
+            sphereMeshes[2].material = sphereMaterials.PickRandom();
+        }
     }
 
     public override void RuleSeedGotSelected()

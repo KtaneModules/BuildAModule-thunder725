@@ -10,6 +10,7 @@ public class BamILightsOut : BamInput
     MeshRenderer[] buttonRenderers;
     [SerializeField] KMSelectable submitButton;
     [SerializeField] GameObject ButtonsParent, SubmitParent;
+    [SerializeField] AudioClip[] pressedAudio;
 
     bool[] enabledButtons;
 
@@ -70,7 +71,8 @@ public class BamILightsOut : BamInput
     void LightsOutButtonGetsPressed(KMSelectable pressedButtonSelectable, int pressedButtonIndex)
     {
         // Visual and sound feedback
-        pressedButtonSelectable.AddInteractionPunch(0.5f);
+        pressedButtonSelectable.AddInteractionPunch(0.4f);
+        PlaySoundAndForget(pressedAudio.PickRandom());
 
         // Toggle this light
         onButtons[pressedButtonIndex] ^= true;
@@ -118,7 +120,8 @@ public class BamILightsOut : BamInput
     bool PressedSubmitButton()
     {
         // Visual and sound feedback
-        submitButton.AddInteractionPunch(0.5f);
+        StartButtonInteractionFeedback(submitButton.transform, Axis.Y, 0.005f, 0.013f, 0.2f);
+        submitButton.AddInteractionPunch(1f);
 
         moduleScriptReference.ReceiveDigitFromInput(onButtons.Count(x => x == true));
         return false;

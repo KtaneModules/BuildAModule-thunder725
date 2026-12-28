@@ -69,85 +69,85 @@ AnimationClip:
       m_Curve:
       - serializedVersion: 2
         time: 0
-        value: {x: 0.02, y: 0, z: 0.02}
+        value: {x: 0.02, y: -0.0145, z: 0.02}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.05
-        value: {x: 0.0195, y: 0, z: 0.021944}
+        value: {x: 0.0195, y: -0.0145, z: 0.021944}
         inSlope: {x: 0, y: 0, z: 0.051840015}
         outSlope: {x: 0, y: 0, z: 0.051840015}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.083333336
-        value: {x: 0.020046875, y: 0, z: 0.023}
+        value: {x: 0.020046875, y: -0.0145, z: 0.023}
         inSlope: {x: 0.029531246, y: 0, z: 0}
         outSlope: {x: 0.029531246, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.15
-        value: {x: 0.022453126, y: 0, z: 0.0195}
+        value: {x: 0.022453126, y: -0.0145, z: 0.0195}
         inSlope: {x: 0.029531233, y: 0, z: 0}
         outSlope: {x: 0.029531233, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.18333334
-        value: {x: 0.023, y: 0, z: 0.020193879}
+        value: {x: 0.023, y: -0.0145, z: 0.020193879}
         inSlope: {x: 0, y: 0, z: 0.036734685}
         outSlope: {x: 0, y: 0, z: 0.036734685}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.23333333
-        value: {x: 0.0195, y: 0, z: 0.022306124}
+        value: {x: 0.0195, y: -0.0145, z: 0.022306124}
         inSlope: {x: 0, y: 0, z: 0.0367347}
         outSlope: {x: 0, y: 0, z: 0.0367347}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.26666668
-        value: {x: 0.0199417, y: 0, z: 0.023}
+        value: {x: 0.0199417, y: -0.0145, z: 0.023}
         inSlope: {x: 0.024197537, y: 0, z: 0}
         outSlope: {x: 0.024197537, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.33333334
-        value: {x: 0.022092592, y: 0, z: 0.0195}
+        value: {x: 0.022092592, y: -0.0145, z: 0.0195}
         inSlope: {x: 0.031111123, y: 0, z: 0}
         outSlope: {x: 0.031111123, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.38333333
-        value: {x: 0.023, y: 0, z: 0.020407407}
+        value: {x: 0.023, y: -0.0145, z: 0.020407407}
         inSlope: {x: 0, y: 0, z: 0.031111108}
         outSlope: {x: 0, y: 0, z: 0.031111108}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.45
-        value: {x: 0.0195, y: 0, z: 0.0225583}
+        value: {x: 0.0195, y: -0.0145, z: 0.0225583}
         inSlope: {x: 0, y: 0, z: 0.02419754}
         outSlope: {x: 0, y: 0, z: 0.02419754}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.48333332
-        value: {x: 0.020731999, y: 0, z: 0.023}
+        value: {x: 0.020731999, y: -0.0145, z: 0.023}
         inSlope: {x: 0.06047994, y: 0, z: 0}
         outSlope: {x: 0.06047994, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.53333336
-        value: {x: 0.023, y: 0, z: 0.021249998}
+        value: {x: 0.023, y: -0.0145, z: 0.021249998}
         inSlope: {x: 0, y: 0, z: -0.0525}
         outSlope: {x: 0, y: 0, z: -0.0525}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.5833333
-        value: {x: 0.021500003, y: 0, z: 0.0195}
+        value: {x: 0.021500003, y: -0.0145, z: 0.0195}
         inSlope: {x: -0.04500003, y: 0, z: 0}
         outSlope: {x: -0.04500003, y: 0, z: 0}
         tangentMode: 0
       - serializedVersion: 2
         time: 0.6333333
-        value: {x: 0.02, y: 0, z: 0.02}
+        value: {x: 0.02, y: -0.0145, z: 0.02}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
@@ -263,28 +263,6 @@ AnimationClip:
       m_PostInfinity: 2
       m_RotationOrder: 4
     attribute: m_LocalPosition.x
-    path: MovablePanel/PartyBox
-    classID: 4
-    script: {fileID: 0}
-  - curve:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 2
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 136
-      - serializedVersion: 2
-        time: 0.6333333
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 136
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    attribute: m_LocalPosition.y
     path: MovablePanel/PartyBox
     classID: 4
     script: {fileID: 0}
@@ -512,6 +490,22 @@ AnimationClip:
       m_RotationOrder: 4
     attribute: localEulerAnglesRaw.z
     path: MovablePanel/PartyBox/RightPanel
+    classID: 4
+    script: {fileID: 0}
+  - curve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 2
+        time: 0
+        value: -0.0145
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 136
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    attribute: m_LocalPosition.y
+    path: MovablePanel/PartyBox
     classID: 4
     script: {fileID: 0}
   m_EulerEditorCurves:

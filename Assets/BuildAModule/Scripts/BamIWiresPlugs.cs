@@ -11,7 +11,7 @@ public class BamIWiresPlugs : BamInput {
     [SerializeField] GameObject sumCounterBackground, submitButtonObject;
     [SerializeField] TextMesh sumCounterText;
     [SerializeField] KMSelectable submitButtonSelectable;
-    [SerializeField] TextMesh[] plugTexts;
+    [SerializeField] AudioClip[] plugInSounds;
     int[] plugValues;
 
     /// <summary> For the 3 wires, tells to which plug INDEX they are connected </summary>
@@ -143,6 +143,9 @@ public class BamIWiresPlugs : BamInput {
 
                 UpdateRunningSum();
 
+                // Sound & Feedback
+                PlaySoundAndForget(plugInSounds.PickRandom());
+                plug.wirePlugSelectable.AddInteractionPunch(0.5f);
             }
 
         }
@@ -170,6 +173,9 @@ public class BamIWiresPlugs : BamInput {
                     currentSelectedWire = -1;
 
                     UpdateRunningSum();
+                    // Sound & Feedback
+                    PlaySoundAndForget(plugInSounds.PickRandom());
+                    plug.wirePlugSelectable.AddInteractionPunch(0.5f);
                 }
                 else // The Selected Wire was connected to another plug beforehand
                 {
@@ -189,6 +195,10 @@ public class BamIWiresPlugs : BamInput {
                     currentSelectedWire = -1;
 
                     UpdateRunningSum();
+
+                    // Sound & Feedback
+                    PlaySoundAndForget(plugInSounds.PickRandom());
+                    plug.wirePlugSelectable.AddInteractionPunch(0.5f);
                 }
             }
         }
@@ -220,7 +230,9 @@ public class BamIWiresPlugs : BamInput {
     bool SubmitButtonPressed()
     {
         // Visual and sound feedback
-        submitButtonSelectable.AddInteractionPunch(0.5f);
+        moduleScriptReference.PlayBigButtonSound();
+        StartButtonInteractionFeedback(submitButtonSelectable.transform, Axis.Y, 0.005f, 0.013f, 0.2f);
+        submitButtonSelectable.AddInteractionPunch(1f);
 
         // Trying to submit something that's not good; won't give a strike but won't submit
         if (sumCounterText.text == "")

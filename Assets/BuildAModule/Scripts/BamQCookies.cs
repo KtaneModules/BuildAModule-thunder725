@@ -6,6 +6,7 @@ public class BamQCookies : BamQuirk {
 
     [SerializeField] KMSelectable selectable;
     [SerializeField] GameObject objectToHide;
+    [SerializeField] AudioClip[] cookieMunchingClips;
 
     bool CookieHasBeenEaten;
 
@@ -41,6 +42,7 @@ public class BamQCookies : BamQuirk {
     bool EatCookie()
     {
         selectable.AddInteractionPunch(1f);
+        PlaySoundAndForget(cookieMunchingClips.PickRandom());
 
         if (CookieHasBeenEaten == false)
         {
