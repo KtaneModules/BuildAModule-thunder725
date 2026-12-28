@@ -71,6 +71,16 @@ public class BamQFishingRod : BamQuirk {
 
         yield return new WaitForSeconds(timeToCatchFish);
 
+        if (moduleScriptReference.moduleSolved == true)
+        {
+            MechanismLog(false, "Module has been solved, this fish and all future fishes have been cancelled.");
+            bitingSoundRef.StopSound();
+            fishIsBiting = false;
+            StopCoroutine(fishSpawnedCoroutine);
+            fishSpawnedCoroutine = null;
+            yield break;
+        }
+
         MechanismLog(true, "You failed to catch a fish. Sending Strike!");
         moduleScriptReference.ModuleShouldStrike();
 

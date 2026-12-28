@@ -7,6 +7,8 @@ public class WapWire : MonoBehaviour {
 	[SerializeField] float[] wireAngles;
 
 	[SerializeField] Material wireMaterial;
+    [SerializeField] MeshRenderer selectedLight;
+    [SerializeField] Material selectedLightOn, selectedLightOff;
     MeshRenderer[] wiresRenderers;
 
     public KMSelectable dockedWireSelectable;
@@ -68,6 +70,11 @@ public class WapWire : MonoBehaviour {
     public void ShowBackDockedPlug()
     {
         dockedWireSelectable.gameObject.SetActive(true);
+    }
+
+    public void UpdateSelectedLight(bool isSelected)
+    {
+        selectedLight.material = isSelected ? selectedLightOn : selectedLightOff;
     }
 
     public void ShowWireConnection(int plugIndex)

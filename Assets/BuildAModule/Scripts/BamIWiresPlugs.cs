@@ -11,7 +11,7 @@ public class BamIWiresPlugs : BamInput {
     [SerializeField] GameObject sumCounterBackground, submitButtonObject;
     [SerializeField] TextMesh sumCounterText;
     [SerializeField] KMSelectable submitButtonSelectable;
-    [SerializeField] AudioClip[] plugInSounds;
+    [SerializeField] AudioClip[] plugInSounds, selectingSounds;
     int[] plugValues;
 
     /// <summary> For the 3 wires, tells to which plug INDEX they are connected </summary>
@@ -84,16 +84,25 @@ public class BamIWiresPlugs : BamInput {
 	{
         // When a docked wire gets clicked on.
 
-        // If the currently selected wire is already this, dock it
+        PlaySoundAndForget(selectingSounds.PickRandom());
+
+        // If the currently selected wire is already this, dock it and unselect it
         if (currentSelectedWire == wire.wireIndex)
         {
             wire.ShowWireConnection(-1);
             wire.ShowBackDockedPlug();
+
+            currentSelectedWire = -1;
+            UpdateSelectedLight();
+
+            MechanismLog(false, "Pressed on wire {0} again. Deselecting it.", wire.wireIndex);
             return;
         }
 
         // Otherwise, just select it!
         currentSelectedWire = wire.wireIndex;
+        UpdateSelectedLight();
+        MechanismLog(false, "Pressed on wire {0}. Selecting it.", wire.wireIndex);
     }
 
     public void ReceivePlugInteraction(WapPlug plug)
@@ -105,16 +114,24 @@ public class BamIWiresPlugs : BamInput {
             {
                 // Select that wire!
                 currentSelectedWire = Array.IndexOf(wireConnectionIndices, plug.plugIndex);
+                UpdateSelectedLight();
                 MechanismLog(false, "Pressed on plug {0} which had wire {1} plugged in without having any wire selected. Selecting it", plug.plugIndex, currentSelectedWire);
+                PlaySoundAndForget(selectingSounds.PickRandom());
             }
             else // If we clicked on a plug containing a wire while selecting another wire already...
             {
                 // Get the previous wire
                 int previousWireIndex = Array.IndexOf(wireConnectionIndices, plug.plugIndex);
 
-                // If "previous wire" and "selected wire" are the same: we double clicked, don't do anything!
+                // If "previous wire" and "selected wire" are the same: we double clicked, Unselect!
                 if (previousWireIndex == currentSelectedWire)
-                { return; }
+                { 
+                    MechanismLog(false, "Pressed on plug {0} which had wire {1} plugged in while having it already selected. Deselecting it", plug.plugIndex, currentSelectedWire);
+                    currentSelectedWire = -1;
+                    UpdateSelectedLight();
+                    PlaySoundAndForget(selectingSounds.PickRandom());
+                    return;
+                }
 
 
                 // Remove the previous connections of the previous wire and dock it back
@@ -142,6 +159,7 @@ public class BamIWiresPlugs : BamInput {
                 currentSelectedWire = -1;
 
                 UpdateRunningSum();
+                UpdateSelectedLight();
 
                 // Sound & Feedback
                 PlaySoundAndForget(plugInSounds.PickRandom());
@@ -173,6 +191,8 @@ public class BamIWiresPlugs : BamInput {
                     currentSelectedWire = -1;
 
                     UpdateRunningSum();
+                    UpdateSelectedLight();
+
                     // Sound & Feedback
                     PlaySoundAndForget(plugInSounds.PickRandom());
                     plug.wirePlugSelectable.AddInteractionPunch(0.5f);
@@ -195,12 +215,21 @@ public class BamIWiresPlugs : BamInput {
                     currentSelectedWire = -1;
 
                     UpdateRunningSum();
+                    UpdateSelectedLight();
 
                     // Sound & Feedback
                     PlaySoundAndForget(plugInSounds.PickRandom());
                     plug.wirePlugSelectable.AddInteractionPunch(0.5f);
                 }
             }
+        }
+    }
+
+    void UpdateSelectedLight()
+    {
+        for (int i = 0; i < 3; i ++)
+        {
+            wires[i].UpdateSelectedLight(currentSelectedWire == i);
         }
     }
 

@@ -27,16 +27,22 @@ public class BamQCookies : BamQuirk {
         return new KMSelectable[1] {selectable};
     }
 
+    // If a digit is received, let it pass
     public override bool ModuleReceivedDigit(int digit)
     {
         if (CookieHasBeenEaten)
         {
-            CookieHasBeenEaten = false;
             return true;
         }
 
         MechanismLog(true, "Trying to submit a digit, but you didn't eat a cookie in 2.3 seconds, you're gonna die of hunger!!!!!!!!!");
         return false;
+    }
+
+    // However, only ask for a new cookie after a SUCCESSFUL digit
+    public override void ModuleReceivedSuccessfulDigit()
+    {
+        CookieHasBeenEaten = false;
     }
 
     bool EatCookie()

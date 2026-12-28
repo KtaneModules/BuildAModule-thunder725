@@ -872,6 +872,8 @@ public class BuildAModule : MonoBehaviour {
         // Feedbacks
         submissionCounterLedRenderers[nextExpectedDigitIndex].material = submissionCounterLedMaterial;
 
+        // Send successful digit, for example Cookies only require a new cookie on successful digit, not on all digits
+        selectedQuirk.ModuleReceivedSuccessfulDigit();
 
         // Check for Solve!!
         nextExpectedDigitIndex++;

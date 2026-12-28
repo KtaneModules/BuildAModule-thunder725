@@ -16,4 +16,7 @@
     /// </summary>
     public virtual bool ModuleReceivedDigit(int digit)
     { return true; }
+
+    public virtual void ModuleReceivedSuccessfulDigit()
+    { }
 }

@@ -122,6 +122,7 @@ public class BamILightsOut : BamInput
         // Visual and sound feedback
         StartButtonInteractionFeedback(submitButton.transform, Axis.Y, 0.005f, 0.013f, 0.2f);
         submitButton.AddInteractionPunch(1f);
+        moduleScriptReference.PlayBigButtonSound();
 
         moduleScriptReference.ReceiveDigitFromInput(onButtons.Count(x => x == true));
         return false;
